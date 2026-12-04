@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>蟹堡研究室 · 第一階段</title>
+<link rel="icon" type="image/png" href="burger.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Huninn&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 輕鬆可愛的研究生小工具，像桌上的番茄計時器
+   IDEA: 番茄鐘貼紙本：圓角卡片、厚描邊、葉綠按鈕
+   PICTURE: 專案清單本身就是主畫面，番茄臉 logo 點綴
+   COLOUR and TYPE: 米白底、番茄紅主色、葉綠輔色；Huninn 粉圓標題、Noto Sans TC 內文、Fredoka 數字
+   LAYOUT: 依第二版線框：左側選單（專案／成果／扭蛋）＋右側內容；窄螢幕改成上方分頁 */
+:root{color-scheme:light dark;
+--bg:light-dark(#fff6e9,#211714);--panel:light-dark(#fff,#2e211d);--soft:light-dark(#fdecd9,#3b2a23);
+--ink:light-dark(#4a2a20,#fbeee2);--muted:light-dark(#8c6858,#c9ab9c);--line:light-dark(#efd5bd,#4d3830);
+--tomato:light-dark(#e04e38,#f2694f);--tomato-deep:light-dark(#b83926,#8f2a1a);
+--leaf:light-dark(#d3edbb,#36522a);--leaf-ink:light-dark(#2e5a1c,#dbf3c7);--leaf-edge:#7db55a;
+--shadow:light-dark(#f1d8c2,#140d0b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif;overflow-x:clip}
+h1,h2,.brand,.nav a,.btn{font-family:Huninn,"Noto Sans TC",sans-serif;font-weight:400}
+button{font:inherit;color:inherit}
+.app{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;padding:26px 16px 18px;background:var(--panel);border-right:2px solid var(--line);display:flex;flex-direction:column;gap:22px}
+.brand{display:flex;align-items:center;gap:10px;font-size:24px;line-height:1.1;padding:0 6px}
+.brand img{width:42px;height:42px;flex:none;object-fit:contain}
+.stage{display:inline-block;margin:8px 6px 0;padding:3px 10px;border-radius:999px;background:var(--soft);color:var(--muted);font-size:13px}
+.nav{display:flex;flex-direction:column;gap:6px}
+.nav a{display:flex;align-items:center;gap:12px;min-height:50px;padding:0 14px;border-radius:16px;border:2px solid transparent;color:inherit;text-decoration:none;font-size:19px}
+.nav a:hover{background:var(--soft)}
+.nav a[aria-current=page]{border-color:var(--tomato);color:var(--tomato);background:var(--soft)}
+.nav svg{width:22px;height:22px;flex:none}
+.sync{margin-top:auto;font-size:13px;color:var(--muted);display:flex;gap:8px;align-items:center;padding:0 6px}
+.sync i{width:8px;height:8px;border-radius:50%;background:var(--line);flex:none}
+.sync[data-s=cloud] i{background:var(--leaf-edge)}
+main{padding:clamp(22px,4vw,52px);width:100%;max-width:980px}
+.head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px 20px;margin-bottom:26px}
+h1{font-size:clamp(32px,4.4vw,44px);line-height:1.05;margin:0;text-wrap:balance}
+.sub{color:var(--muted);margin:8px 0 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:0 20px;border-radius:999px;border:2px solid var(--line);background:var(--panel);font-size:17px;cursor:pointer;white-space:nowrap}
+.btn svg{width:18px;height:18px}
+.btn.primary{background:var(--tomato);border-color:var(--tomato);color:#fff;box-shadow:0 4px 0 var(--tomato-deep)}
+.btn.leaf{background:var(--leaf);border-color:var(--leaf-edge);color:var(--leaf-ink)}
+.btn.ghost{background:transparent}
+.btn.sm{min-height:44px;padding:0 16px;font-size:16px}
+.btn:active{transform:translateY(2px)}
+.icon-btn{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:12px;border:0;background:transparent;color:var(--muted);cursor:pointer}
+.icon-btn:hover{background:var(--soft);color:var(--ink)}
+.icon-btn svg{width:19px;height:19px}
+:focus-visible{outline:3px solid var(--tomato);outline-offset:2px}
+.hint{margin:-8px 0 22px;padding:10px 16px;border-radius:14px;background:var(--soft);color:var(--muted);font-size:15px}
+.proj{background:var(--panel);border:2px solid var(--line);border-radius:24px;padding:18px 18px 18px 22px;box-shadow:0 4px 0 var(--shadow);margin-bottom:22px}
+.proj-head{display:flex;align-items:flex-start;gap:4px}
+.grow{flex:1}
+.proj h2{font-size:24px;line-height:1.25;margin:4px 0 0;overflow-wrap:anywhere}
+.desc{margin:2px 0 0;color:var(--muted);font-size:15px;overflow-wrap:anywhere}
+.items{list-style:none;margin:16px 0 14px;padding:0;display:grid;gap:8px}
+.item{display:flex;align-items:center;gap:6px;min-height:56px;padding:5px 6px 5px 16px;border:2px solid var(--line);border-radius:16px;background:var(--bg);animation:pop .25s ease-out}
+.item .name{flex:1;overflow-wrap:anywhere;line-height:1.4}
+.pill{flex:none;font-size:13px;padding:2px 10px;border-radius:999px;border:1.5px solid currentColor;color:var(--tomato);white-space:nowrap;margin-right:4px}
+.none{color:var(--muted);margin:14px 0}
+.row-form{display:flex;flex-wrap:wrap;gap:8px;align-items:center;width:100%}
+.row-form input{flex:1 1 220px}
+.item.editing{padding:8px}
+input,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:10px 14px;min-height:46px}
+textarea{resize:vertical;min-height:84px}
+input:focus,textarea:focus{border-color:var(--tomato);outline:none}
+.err{margin:6px 4px 0;color:var(--tomato);font-size:14px}
+.err:empty{display:none}
+.empty{text-align:center;padding:40px 20px;border:2px dashed var(--line);border-radius:24px}
+.empty>img{width:120px;height:120px}
+.empty h2{font-size:26px;margin:10px 0 4px}
+.empty p{color:var(--muted);margin:0 0 18px}
+.box{background:var(--panel);border:2px solid var(--line);border-radius:24px;padding:22px 24px;margin-bottom:22px}
+.box h2{font-size:22px;margin:0 0 14px}
+.prow{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:14px;align-items:center;margin:10px 0}
+.prow span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar{height:16px;border-radius:999px;background:var(--soft);border:2px solid var(--line)}
+.soon{margin:14px 0 0;padding:10px 14px;border-radius:12px;background:var(--soft);color:var(--muted);font-size:15px}
+.coin{display:flex;align-items:center;gap:12px;font:600 34px Fredoka,sans-serif;color:var(--muted)}
+.coin svg{width:40px;height:40px}
+.machine{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:28px;align-items:center}
+.machine svg{width:100%;height:auto;max-width:220px}
+.overlay{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:16px;background:rgb(50 24 14/.45)}
+.dialog{width:min(470px,100%);background:var(--panel);border:2px solid var(--line);border-radius:26px;padding:24px}
+.dialog h2{font-size:26px;margin:0 0 6px}
+.dialog label{display:block;margin:16px 0 6px;font-family:Huninn,sans-serif;font-size:16px}
+.dialog .opt{color:var(--muted);font-size:13px}
+.actions{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}
+#toast{position:fixed;left:50%;bottom:22px;z-index:40;transform:translate(-50%,calc(100% + 40px));visibility:hidden;display:flex;align-items:center;gap:12px;max-width:calc(100vw - 32px);min-height:52px;padding:6px 8px 6px 20px;border-radius:999px;background:var(--ink);color:var(--bg);transition:transform .25s ease,visibility .25s}
+#toast.show{transform:translate(-50%,0);visibility:visible}
+#toast span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#toast button{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:0;background:var(--tomato);color:#fff;cursor:pointer}
+#toast button:empty{display:none}
+@keyframes pop{from{opacity:0;transform:translateY(-4px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:760px){
+.app{grid-template-columns:minmax(0,1fr)}
+.side{position:sticky;z-index:10;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:10px 12px;border-right:0;border-bottom:2px solid var(--line)}
+.brand{font-size:20px;padding:0}.brand img{width:34px;height:34px}
+.stage,.sync{display:none}
+.nav{flex-direction:row;margin-left:auto;gap:4px}
+.nav a{min-height:44px;padding:0 12px;font-size:16px;gap:6px}
+.nav svg{width:18px;height:18px}
+.machine{grid-template-columns:1fr;justify-items:center;text-align:center}
+}
+@media(max-width:430px){.brand b{display:none}.nav{margin-left:0;flex:1;justify-content:space-between}.proj{padding:14px}.item{padding-left:12px}.icon-btn{width:40px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div>
+      <div class="brand"><img src="burger.png" alt="" width="42" height="42"><b>蟹堡研究室</b></div>
+      <span class="stage">第一階段：目標事項管理</span>
+    </div>
+    <nav class="nav" aria-label="主要頁面">
+      <a href="#projects" data-r="projects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="3"/><path d="M9 9h6M9 13h6M9 17h3"/></svg>專案</a>
+      <a href="#results" data-r="results"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 20v-8M12 20V5M19 20v-5"/></svg>成果</a>
+      <a href="#gacha" data-r="gacha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="M7 14.5h10l1.5 6.5h-13z"/></svg>扭蛋</a>
+    </nav>
+    <p class="sync" id="sync" data-s="wait"><i></i><span>讀取資料中…</span></p>
+  </aside>
+  <main id="main"></main>
+</div>
+<div id="modal"></div>
+<div id="toast" role="status" aria-live="polite"><span></span><button type="button"></button></div>
+<script>
+{
+const KEY='tomato-lab-stage1', DOC='stage1';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,10);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const ic={
+  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg>',
+  trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>',
+  coin:'<svg viewBox="0 0 40 40"><circle cx="20" cy="21" r="17" fill="#d99a1e"/><circle cx="20" cy="19" r="17" fill="#f6c443"/><circle cx="20" cy="19" r="11.5" fill="none" stroke="#d99a1e" stroke-width="2.5"/><path d="M15 14l3 3" stroke="#fff6" stroke-width="3" stroke-linecap="round"/></svg>'
+};
+
+/* ---------- 資料：範例、讀寫、雲端同步 ---------- */
+const sample=()=>({v:1,updatedAt:0,sample:true,projects:[
+  {id:uid(),name:'碩士論文',desc:'畢業前完成論文初稿',items:['完成文獻回顧','設計實驗流程','分析研究數據'].map(n=>({id:uid(),name:n,done:false}))},
+  {id:uid(),name:'NLP 課程專題',desc:'期末專題報告與展示',items:['閱讀三篇論文','整理研究變項','製作實驗問卷'].map(n=>({id:uid(),name:n,done:false}))}]});
+const valid=d=>d&&typeof d==='object'&&Array.isArray(d.projects);
+function loadLocal(){try{const d=JSON.parse(localStorage.getItem(KEY));return valid(d)?d:null}catch(e){return null}}
+function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+let state=loadLocal()||sample();
+const ui={openAdd:null,editItem:null,focus:false,modal:null};
+const cloud={ref:null,busy:false,again:false,t:0};
+
+function commit(){state.sample=false;state.updatedAt=Date.now();saveLocal();clearTimeout(cloud.t);cloud.t=setTimeout(flush,600);render()}
+async function flush(){
+  if(!cloud.ref)return;
+  if(cloud.busy){cloud.again=true;return}
+  cloud.busy=true;
+  try{await cloud.ref.set(clone(state));setSync('cloud')}
+  catch(e){if(e&&e.code==='invalid_argument'){cloud.ref=null;setSync('local')}}
+  cloud.busy=false;
+  if(cloud.again){cloud.again=false;flush()}
+}
+function setSync(s){const el=$('#sync');el.dataset.s=s;el.querySelector('span').textContent=s==='cloud'?'資料已存到你的 Claude 帳號':'資料存在這個瀏覽器'}
+(async()=>{
+  try{
+    if(!window.claude||typeof claude.use!=='function')return setSync('local');
+    const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
+    const id=db&&user?await user.id():null;
+    if(!id)return setSync('local');
+    const ref=db.doc('data/users/'+id+'/'+DOC);
+    const snap=await ref.get();
+    cloud.ref=ref;setSync('cloud');
+    const d=snap.exists?snap.data():null;
+    if(valid(d)&&(d.updatedAt||0)>(state.updatedAt||0)){state=clone(d);saveLocal();render()}
+    else if(state.updatedAt>0)flush();
+  }catch(e){setSync('local')}
+})();
+
+/* ---------- 畫面 ---------- */
+const findP=id=>state.projects.find(p=>p.id===id);
+function viewProjects(){
+  const P=state.projects,n=P.reduce((a,p)=>a+p.items.length,0);
+  return `<div class="head"><div><h1>我的專案</h1><p class="sub">${P.length} 個專案 · ${n} 個事項</p></div>
+    <button class="btn primary" data-act="new-project">${ic.plus}新增專案</button></div>
+    ${state.sample&&P.length?'<p class="hint">目前是範例專案，可以直接編輯或刪除，改動後就會換成你自己的資料。</p>':''}
+    ${P.length?P.map(card).join(''):`<div class="empty">${$('.brand img').outerHTML}<h2>還沒有任何專案</h2><p>先建立一個研究專案，再把它拆成一件件代辦事項。</p><button class="btn primary" data-act="new-project">${ic.plus}建立第一個專案</button></div>`}`;
+}
+function card(p){
+  return `<article class="proj" data-pid="${p.id}">
+    <div class="proj-head"><div class="grow"><h2>${esc(p.name)}</h2>${p.desc?`<p class="desc">${esc(p.desc)}</p>`:''}</div>
+      <button class="icon-btn" data-act="edit-project" aria-label="編輯專案「${esc(p.name)}」">${ic.edit}</button>
+      <button class="icon-btn" data-act="del-project" aria-label="刪除專案「${esc(p.name)}」">${ic.trash}</button></div>
+    ${p.items.length?`<ul class="items">${p.items.map(row).join('')}</ul>`:'<p class="none">這個專案還沒有事項。</p>'}
+    ${ui.openAdd===p.id?`<form class="row-form" data-form="add-item"><input name="name" maxlength="80" placeholder="事項名稱，例如：閱讀三篇論文" aria-label="新事項名稱" ${ui.focus?'data-focus':''}>
+      <button class="btn leaf sm">新增</button><button type="button" class="btn ghost sm" data-act="close-add">取消</button></form><p class="err" role="alert"></p>`
+    :`<button class="btn leaf sm" data-act="open-add">${ic.plus}新增事項</button>`}
+  </article>`;
+}
+function row(it){
+  if(ui.editItem===it.id)return `<li class="item editing" data-iid="${it.id}"><form class="row-form" data-form="edit-item">
+    <input name="name" maxlength="80" value="${esc(it.name)}" aria-label="事項名稱" ${ui.focus?'data-focus':''}>
+    <button class="btn leaf sm">儲存</button><button type="button" class="btn ghost sm" data-act="cancel-edit">取消</button></form><p class="err" role="alert"></p></li>`;
+  return `<li class="item" data-iid="${it.id}"><span class="name">${esc(it.name)}</span><span class="pill">${it.done?'已完成':'未完成'}</span>
+    <button class="icon-btn" data-act="edit-item" aria-label="編輯事項「${esc(it.name)}」">${ic.edit}</button>
+    <button class="icon-btn" data-act="del-item" aria-label="刪除事項「${esc(it.name)}」">${ic.trash}</button></li>`;
+}
+function viewResults(){
+  const P=state.projects;
+  return `<div class="head"><div><h1>成果</h1><p class="sub">所有專案的進度，以及專注賺到的金幣</p></div></div>
+  <section class="box"><h2>所有專案的進度</h2>
+    ${P.length?P.map(p=>`<div class="prow"><span>${esc(p.name)}</span><div class="bar"></div></div>`).join(''):'<p class="none">尚未建立專案</p>'}
+    <p class="soon">第三階段開放：事項標記完成後，這裡會自動算出每個專案的完成進度。</p></section>
+  <section class="box"><h2>所獲得的金幣</h2><div class="coin">${ic.coin}<span>—</span></div>
+    <p class="soon">第二階段開放：每完成一輪番茄鐘專注就能賺金幣。</p></section>`;
+}
+function viewGacha(){
+  return `<div class="head"><div><h1>扭蛋</h1><p class="sub">用金幣扭蛋，抽到的道具會佈置到你的餐廳</p></div></div>
+  <section class="box machine"><svg viewBox="0 0 200 240" aria-hidden="true">
+    <rect x="70" y="214" width="60" height="16" rx="4" fill="#9b5a3c"/><path d="M48 132h104l10 86H38z" fill="#e04e38"/><rect x="38" y="122" width="124" height="18" rx="8" fill="#b83a26"/>
+    <circle cx="100" cy="72" r="62" fill="#cde9f6" stroke="#fff" stroke-width="6"/>
+    <circle cx="74" cy="86" r="14" fill="#f6c443"/><circle cx="104" cy="98" r="14" fill="#7db55a"/><circle cx="128" cy="78" r="14" fill="#ff9d8a"/><circle cx="92" cy="58" r="14" fill="#8ccbe8"/><circle cx="120" cy="46" r="12" fill="#f6c443"/>
+    <ellipse cx="74" cy="40" rx="16" ry="8" fill="#fff" opacity=".6" transform="rotate(-30 74 40)"/>
+    <rect x="80" y="152" width="40" height="40" rx="8" fill="#fff6e9"/><circle cx="100" cy="172" r="12" fill="#f6c443" stroke="#d99a1e" stroke-width="3"/><path d="M92 172h16" stroke="#d99a1e" stroke-width="4" stroke-linecap="round"/></svg>
+    <div><h2>扭蛋機施工中</h2><p class="sub">一次 100 金幣，可以抽到餐桌、盆栽、吉他等像素道具，擺進你的餐廳。</p>
+    <p class="soon">第三階段開放。</p></div></section>`;
+}
+const views={projects:viewProjects,results:viewResults,gacha:viewGacha};
+const route=()=>views[location.hash.slice(1)]?location.hash.slice(1):'projects';
+function render(){
+  const r=route();
+  document.querySelectorAll('.nav a').forEach(a=>a.dataset.r===r?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  $('#main').innerHTML=views[r]();
+  if(ui.focus){const f=$('#main [data-focus]');if(f){f.focus();f.setSelectionRange(f.value.length,f.value.length)}ui.focus=false}
+}
+
+/* ---------- 專案對話框 ---------- */
+function openModal(p){
+  ui.modal=p?p.id:'new';
+  $('#modal').innerHTML=`<div class="overlay" data-act="close-modal"><form class="dialog" data-form="project" role="dialog" aria-modal="true" aria-labelledby="mt">
+    <h2 id="mt">${p?'編輯專案':'新增專案'}</h2>
+    <label for="pn">專案名稱</label><input id="pn" name="name" maxlength="40" value="${p?esc(p.name):''}" placeholder="例如：碩士論文">
+    <p class="err" role="alert"></p>
+    <label for="pd">說明訊息 <span class="opt">（選填）</span></label><textarea id="pd" name="desc" maxlength="120" placeholder="這個專案的目標或截止日">${p?esc(p.desc):''}</textarea>
+    <div class="actions"><button type="button" class="btn ghost" data-act="close-modal">取消</button><button class="btn primary">確定</button></div></form></div>`;
+  $('#pn').focus();
+}
+function closeModal(){ui.modal=null;$('#modal').innerHTML=''}
+
+/* ---------- 提示訊息（含復原） ---------- */
+let toastT=0;
+function toast(msg,undo){
+  const t=$('#toast'),b=t.querySelector('button');
+  t.querySelector('span').textContent=msg;b.textContent=undo?'復原':'';
+  b.onclick=()=>{undo&&undo();t.classList.remove('show')};
+  t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),5000);
+}
+
+/* ---------- 事件 ---------- */
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-act]');if(!el)return;
+  const act=el.dataset.act;
+  if(act==='close-modal'){if(e.target===el)closeModal();return}
+  const pid=el.closest('[data-pid]')?.dataset.pid,iid=el.closest('[data-iid]')?.dataset.iid,p=pid&&findP(pid);
+  if(act==='new-project')openModal();
+  else if(act==='edit-project')openModal(p);
+  else if(act==='del-project'){const i=state.projects.indexOf(p);state.projects.splice(i,1);commit();toast(`已刪除專案「${p.name}」`,()=>{state.projects.splice(i,0,p);commit()})}
+  else if(act==='open-add'){ui.openAdd=pid;ui.editItem=null;ui.focus=true;render()}
+  else if(act==='close-add'){ui.openAdd=null;render()}
+  else if(act==='edit-item'){ui.editItem=iid;ui.openAdd=null;ui.focus=true;render()}
+  else if(act==='cancel-edit'){ui.editItem=null;render()}
+  else if(act==='del-item'){const i=p.items.findIndex(x=>x.id===iid),it=p.items[i];p.items.splice(i,1);commit();toast(`已刪除事項「${it.name}」`,()=>{p.items.splice(i,0,it);commit()})}
+});
+document.addEventListener('submit',e=>{
+  e.preventDefault();
+  const f=e.target,kind=f.dataset.form,name=(f.elements.name?.value||'').trim();
+  const err=m=>{(f.querySelector('.err')||f.nextElementSibling).textContent=m;f.elements.name.focus()};
+  if(kind==='project'){
+    if(!name)return err('請輸入專案名稱');
+    const desc=f.elements.desc.value.trim(),p=ui.modal!=='new'&&findP(ui.modal);
+    if(p){p.name=name;p.desc=desc}else state.projects.push({id:uid(),name,desc,items:[]});
+    closeModal();commit();toast(p?'已更新專案':`已建立專案「${name}」`);
+  }else if(kind==='add-item'){
+    if(!name)return err('請輸入任務名稱');
+    findP(f.closest('[data-pid]').dataset.pid).items.push({id:uid(),name,done:false});
+    ui.focus=true;commit();
+  }else if(kind==='edit-item'){
+    if(!name)return err('請輸入任務名稱');
+    const it=findP(f.closest('[data-pid]').dataset.pid).items.find(x=>x.id===ui.editItem);
+    it.name=name;ui.editItem=null;commit();
+  }
+});
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape')return;
+  if(ui.modal)closeModal();else if(ui.editItem||ui.openAdd){ui.editItem=ui.openAdd=null;render()}
+});
+addEventListener('hashchange',()=>{ui.openAdd=ui.editItem=null;render();scrollTo(0,0)});
+addEventListener('storage',e=>{if(e.key===KEY){const d=loadLocal();if(d){state=d;render()}}});
+render();
+}
+</script>
+</body>
+</html>

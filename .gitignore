@@ -1,0 +1,4 @@
+# 本機開發工具的設定
+.claude/
+.DS_Store
+Thumbs.db
