@@ -526,6 +526,15 @@ select:focus {
   outline: none;
 }
 
+input[aria-invalid="true"] {
+  border-color: var(--tomato);
+}
+
+input[aria-invalid="true"]::placeholder {
+  color: var(--tomato);
+  opacity: 1;
+}
+
 .err {
   margin: 6px 4px 0;
   color: var(--tomato);

@@ -165,14 +165,14 @@ function card(p){
       <button class="icon-btn" data-act="del-project" aria-label="${tx('project.deleteLabel',{name:label(p)})}">${ic.trash}</button></div>
     ${p.items.length?`<ul class="items">${p.items.map(row).join('')}</ul>`:`<p class="none">${t('tasks.empty')}</p>`}
     ${ui.openAdd===p.id?`<form class="row-form" data-form="add-item"><input name="name" maxlength="80" placeholder="${tx('task.placeholder')}" aria-label="${tx('task.newName')}" ${ui.focus?'data-focus':''}>
-      <button class="btn leaf sm">${t('common.add')}</button><button type="button" class="btn ghost sm" data-act="close-add">${t('common.cancel')}</button></form><p class="err" role="alert"></p>`
+      <button class="btn leaf sm">${t('common.add')}</button><button type="button" class="btn ghost sm" data-act="close-add">${t('common.cancel')}</button></form>`
     :`<button class="btn leaf sm" data-act="open-add">${ic.plus}${t('task.new')}</button>`}
   </article>`;
 }
 function row(it){
   if(ui.editItem===it.id)return `<li class="item editing" data-iid="${it.id}"><form class="row-form" data-form="edit-item">
     <input name="name" maxlength="80" value="${esc(label(it))}" ${it.i18n?.name?'data-sample-field':''} aria-label="${tx('task.name')}" ${ui.focus?'data-focus':''}>
-    <button class="btn leaf sm">${t('common.save')}</button><button type="button" class="btn ghost sm" data-act="cancel-edit">${t('common.cancel')}</button></form><p class="err" role="alert"></p></li>`;
+    <button class="btn leaf sm">${t('common.save')}</button><button type="button" class="btn ghost sm" data-act="cancel-edit">${t('common.cancel')}</button></form></li>`;
   return `<li class="item${it.done?' done':''}" data-iid="${it.id}">
     <button class="check" data-act="toggle" aria-pressed="${it.done}" aria-label="${tx(it.done?'task.undoLabel':'task.completeLabel',{name:label(it)})}"><i>${ic.check}</i></button>
     <a class="name" href="#timer-${it.id}"><span>${esc(label(it))}</span><span class="go">${ic.clock}<b>${it.pomos?t('timer.sessions',{count:formatNumber(it.pomos)}):t('timer.focus')}</b></span></a>
@@ -290,7 +290,7 @@ function rerenderLanguage(){
   const drafts=new Map(),errors=new Map(),active=document.activeElement;
   for(const el of document.querySelectorAll('#main [name],#modal [name]')){
     if(!el.form)continue;
-    drafts.set(formKey(el.form)+':'+el.name,{value:el.value,defaultValue:el.defaultValue,pristineSample:el.hasAttribute('data-sample-field')&&el.value===el.defaultValue,active:el===active,start:el.selectionStart,end:el.selectionEnd});
+    drafts.set(formKey(el.form)+':'+el.name,{value:el.value,defaultValue:el.defaultValue,validationKey:el.dataset.validationKey,pristineSample:el.hasAttribute('data-sample-field')&&el.value===el.defaultValue,active:el===active,start:el.selectionStart,end:el.selectionEnd});
   }
   for(const form of document.querySelectorAll('#main form,#modal form')){
     const err=form.querySelector('.err')||form.nextElementSibling;
@@ -303,6 +303,7 @@ function rerenderLanguage(){
     if(!el.form)continue;
     const draft=drafts.get(formKey(el.form)+':'+el.name);if(!draft)continue;
     if(!draft.pristineSample){el.defaultValue=draft.defaultValue;el.value=draft.value}
+    if(draft.validationKey){el.dataset.validationKey=draft.validationKey;el.placeholder=t(draft.validationKey);el.setAttribute('aria-invalid','true')}
     if(draft.start!=null&&el.setSelectionRange)el.setSelectionRange(draft.start,draft.end);
     if(draft.active)el.focus();
   }
@@ -337,10 +338,22 @@ document.addEventListener('click',e=>{
   else if(act==='clock-cancel'){ui.clockEdit=false;render()}
   else if(act==='t-done'){const f=findItem(T.taskId);if(f)toggle(f.it)}});
 document.addEventListener('change',e=>{if(e.target.id==='tsel'){T.taskId=e.target.value||null;location.hash=T.taskId?'timer-'+T.taskId:'timer'}});
+document.addEventListener('input',e=>{
+  const input=e.target;
+  if(!input.dataset?.validationKey)return;
+  input.placeholder=input.form?.dataset.form==='add-item'?t('task.placeholder'):'';
+  delete input.dataset.validationKey;input.removeAttribute('aria-invalid');
+});
 document.addEventListener('submit',e=>{
   e.preventDefault();
   const f=e.target,kind=f.dataset.form,name=(f.elements.name?.value||'').trim();
-  const err=key=>{const el=f.querySelector('.err')||f.nextElementSibling;el.dataset.i18n=key;el.textContent=t(key);(f.elements.name||[...f.elements].find(x=>x.tagName==='INPUT')).focus()};
+  const err=key=>{
+    const input=f.elements.name;
+    if(input&&(kind==='add-item'||kind==='edit-item')){
+      input.dataset.validationKey=key;input.value='';input.placeholder=t(key);input.setAttribute('aria-invalid','true');input.focus();return;
+    }
+    const el=f.querySelector('.err')||f.nextElementSibling;el.dataset.i18n=key;el.textContent=t(key);(input||[...f.elements].find(x=>x.tagName==='INPUT')).focus();
+  };
   if(kind==='project'){
     if(!name)return err('error.projectName');
     const desc=f.elements.desc.value.trim(),p=ui.modal!=='new'&&findP(ui.modal);

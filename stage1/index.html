@@ -102,7 +102,7 @@ function card(p){
       <button class="icon-btn" data-act="del-project" aria-label="${text('projects.deleteNamed',{name})}">${ic.trash}</button></div>
     ${p.items.length?`<ul class="items">${p.items.map(row).join('')}</ul>`:`<p class="none">${text('tasks.empty')}</p>`}
     ${ui.openAdd===p.id?`<form class="row-form" data-form="add-item"><input name="name" maxlength="80" placeholder="${text('tasks.placeholder')}" aria-label="${text('tasks.newName')}" ${ui.focus?'data-focus':''}>
-      <button class="btn leaf sm">${text('action.add')}</button><button type="button" class="btn ghost sm" data-act="close-add">${text('action.cancel')}</button></form><p class="err" role="alert"></p>`
+      <button class="btn leaf sm">${text('action.add')}</button><button type="button" class="btn ghost sm" data-act="close-add">${text('action.cancel')}</button></form>`
     :`<button class="btn leaf sm" data-act="open-add">${ic.plus}${text('tasks.add')}</button>`}
   </article>`;
 }
@@ -110,7 +110,7 @@ function row(it){
   const name=sampleText(it);
   if(ui.editItem===it.id)return `<li class="item editing" data-iid="${it.id}"><form class="row-form" data-form="edit-item">
     <input name="name" maxlength="80" value="${esc(name)}" aria-label="${text('tasks.name')}" ${ui.focus?'data-focus':''}>
-    <button class="btn leaf sm">${text('action.save')}</button><button type="button" class="btn ghost sm" data-act="cancel-edit">${text('action.cancel')}</button></form><p class="err" role="alert"></p></li>`;
+    <button class="btn leaf sm">${text('action.save')}</button><button type="button" class="btn ghost sm" data-act="cancel-edit">${text('action.cancel')}</button></form></li>`;
   return `<li class="item" data-iid="${it.id}"><span class="name">${esc(name)}</span><span class="pill">${text(it.done?'tasks.done':'tasks.pending')}</span>
     <button class="icon-btn" data-act="edit-item" aria-label="${text('tasks.editNamed',{name})}">${ic.edit}</button>
     <button class="icon-btn" data-act="del-item" aria-label="${text('tasks.deleteNamed',{name})}">${ic.trash}</button></li>`;
@@ -172,7 +172,7 @@ function changeLanguage(){
   const active=document.activeElement;
   const forms=[...document.querySelectorAll('#main form,#modal form')].map(f=>({
     kind:f.dataset.form,pid:f.closest('[data-pid]')?.dataset.pid,iid:f.closest('[data-iid]')?.dataset.iid,
-    fields:[...f.querySelectorAll('input,textarea')].map(input=>({name:input.name,value:input.value,originalValue:input.defaultValue,focused:input===active,start:input.selectionStart,end:input.selectionEnd,direction:input.selectionDirection})),
+    fields:[...f.querySelectorAll('input,textarea')].map(input=>({name:input.name,value:input.value,originalValue:input.defaultValue,validationKey:input.dataset.validationKey,focused:input===active,start:input.selectionStart,end:input.selectionEnd,direction:input.selectionDirection})),
     error:(f.querySelector('.err')||f.nextElementSibling)?.dataset.i18n
   }));
   LabI18n.apply();render();
@@ -180,7 +180,7 @@ function changeLanguage(){
   forms.forEach(draft=>{
     const f=[...document.querySelectorAll('#main form,#modal form')].find(f=>f.dataset.form===draft.kind&&f.closest('[data-pid]')?.dataset.pid===draft.pid&&f.closest('[data-iid]')?.dataset.iid===draft.iid);
     if(!f)return;
-    draft.fields.forEach(field=>{const input=f.elements.namedItem(field.name);if(!input)return;input.defaultValue=field.originalValue;input.value=field.value;if(field.focused){input.focus();input.setSelectionRange(field.start,field.end,field.direction)}});
+    draft.fields.forEach(field=>{const input=f.elements.namedItem(field.name);if(!input)return;input.defaultValue=field.originalValue;input.value=field.value;if(field.validationKey){input.dataset.validationKey=field.validationKey;input.placeholder=t(field.validationKey);input.setAttribute('aria-invalid','true')}if(field.focused){input.focus();input.setSelectionRange(field.start,field.end,field.direction)}});
     if(draft.error){const err=f.querySelector('.err')||f.nextElementSibling;err.dataset.i18n=draft.error;err.textContent=t(draft.error)}
   });
   renderToast();
@@ -202,10 +202,24 @@ document.addEventListener('click',e=>{
   else if(act==='cancel-edit'){ui.editItem=null;render()}
   else if(act==='del-item'){const i=p.items.findIndex(x=>x.id===iid),it=p.items[i];p.items.splice(i,1);commit();toast('toast.taskDeleted',()=>({name:sampleText(it)}),()=>{p.items.splice(i,0,it);commit()})}
 });
+document.addEventListener('input',e=>{
+  const input=e.target;
+  if(input.dataset.validationKey){
+    input.removeAttribute('aria-invalid');
+    input.placeholder=input.form?.dataset.form==='add-item'?t('tasks.placeholder'):'';
+    delete input.dataset.validationKey;
+  }
+});
 document.addEventListener('submit',e=>{
   e.preventDefault();
   const f=e.target,kind=f.dataset.form,name=(f.elements.name?.value||'').trim();
-  const err=key=>{const el=f.querySelector('.err')||f.nextElementSibling;el.dataset.i18n=key;el.textContent=t(key);f.elements.name.focus()};
+  const err=key=>{
+    const input=f.elements.name;
+    if(input&&(kind==='add-item'||kind==='edit-item')){
+      input.value='';input.dataset.validationKey=key;input.placeholder=t(key);input.setAttribute('aria-invalid','true');input.focus();return;
+    }
+    const el=f.querySelector('.err')||f.nextElementSibling;el.dataset.i18n=key;el.textContent=t(key);input.focus();
+  };
   if(kind==='project'){
     if(!name)return err('error.projectName');
     const desc=f.elements.desc.value.trim(),p=ui.modal!=='new'&&findP(ui.modal);
