@@ -53,7 +53,8 @@
 
 ## 檔案說明
 
-- `stageN/index.html`：該階段的完整程式，HTML、CSS 和 JavaScript 都在同一個檔案裡。
+- `stageN/index.html`：該階段的 HTML 頁面和 JavaScript 程式。
+- `stageN/styles.css`：該階段的 CSS 樣式，由同資料夾的 `index.html` 載入。
 - `stageN/burger.png`：網站 icon。
 - `assets/`：三個階段共用的圖片。`clip-01`～`04` 是扭蛋機動畫（待機、搖晃、轉動、掉出扭蛋），`item-01`～`20` 是 20 種扭蛋道具，`bg.jpg` 是餐廳背景。
 - `serve.ps1`：Windows 用的簡易本機伺服器（選用）；只伺服一個階段資料夾時，`/assets/` 會自動改從 repo 根目錄的 `assets/` 讀取。
