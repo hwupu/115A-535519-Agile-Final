@@ -6,6 +6,9 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $rootPath = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot $Root)).Path.TrimEnd('\') + '\'
+# Stages load shared images from ../assets/ (repo root). When serving a single stage folder,
+# requests for /assets/... fall back to that shared folder.
+$sharedAssets = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot 'assets')).TrimEnd('\') + '\'
 $types = @{
   '.html' = 'text/html; charset=utf-8'; '.css' = 'text/css; charset=utf-8'; '.js' = 'text/javascript; charset=utf-8'
   '.json' = 'application/json; charset=utf-8'; '.png' = 'image/png'; '.jpg' = 'image/jpeg'; '.svg' = 'image/svg+xml'; '.ico' = 'image/x-icon'
@@ -23,7 +26,12 @@ try {
       if ($rel -eq '') { $rel = 'index.html' }
       $full = [IO.Path]::GetFullPath((Join-Path $rootPath $rel))
       if (Test-Path -LiteralPath $full -PathType Container) { $full = Join-Path $full 'index.html' }
-      if (-not $full.StartsWith($rootPath, [StringComparison]::OrdinalIgnoreCase) -or -not (Test-Path -LiteralPath $full -PathType Leaf)) {
+      $found = $full.StartsWith($rootPath, [StringComparison]::OrdinalIgnoreCase) -and (Test-Path -LiteralPath $full -PathType Leaf)
+      if (-not $found -and $rel -like 'assets\*') {
+        $alt = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot $rel))
+        if ($alt.StartsWith($sharedAssets, [StringComparison]::OrdinalIgnoreCase) -and (Test-Path -LiteralPath $alt -PathType Leaf)) { $full = $alt; $found = $true }
+      }
+      if (-not $found) {
         $res.StatusCode = 404
         $res.ContentType = 'text/plain; charset=utf-8'
         $bytes = [Text.Encoding]::UTF8.GetBytes('Not found')
