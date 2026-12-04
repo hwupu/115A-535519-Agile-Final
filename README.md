@@ -51,6 +51,7 @@
 
 ## 檔案說明
 
-- `stageN/index.html`：該階段的完整程式，HTML、CSS 和 JavaScript 都在同一個檔案裡。
+- `stageN/index.html`：該階段的 HTML 頁面和 JavaScript 程式。
+- `stageN/styles.css`：該階段的 CSS 樣式，由同資料夾的 `index.html` 載入。
 - `stageN/burger.png`：網站 icon。
 - `serve.ps1`：Windows 用的簡易本機伺服器（選用）。
