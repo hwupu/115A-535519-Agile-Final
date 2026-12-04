@@ -170,26 +170,23 @@ button.clock:hover,button.clock:focus-visible{background:rgb(224 78 56/.1)}
 .prow em{font-style:normal;font-size:14px;color:var(--muted);white-space:nowrap;min-width:7.5em;text-align:right}
 .notask{color:var(--tomato)}
 /* 扭蛋 */
-.gacha{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:22px;align-items:start}
+.gacha{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,280px);gap:22px;align-items:start}
 .mach{text-align:center}
-.mach>svg{width:min(230px,100%);height:auto;display:block;margin:0 auto 8px;overflow:visible}
-.mach.shaking>svg{animation:shake .8s ease-in-out}
-.mach.shaking #knob{animation:spin .8s ease-in-out}
-#knob{transform-box:fill-box;transform-origin:center}
-@keyframes shake{20%{transform:rotate(-4deg)}40%{transform:rotate(4deg)}60%{transform:rotate(-3deg)}80%{transform:rotate(2deg)}}
-@keyframes spin{to{transform:rotate(360deg)}}
+.mimg{display:block;width:min(220px,100%);aspect-ratio:347/458;object-fit:contain;margin:0 auto 8px}
+.mimg.shake{animation:shake .45s ease-in-out}
+.mimg.drop{animation:pop .3s ease-out}
+@keyframes shake{20%{transform:rotate(-3deg)}40%{transform:rotate(3deg)}60%{transform:rotate(-2deg)}80%{transform:rotate(1deg)}}
 .mach .coin{justify-content:center;font-size:34px;margin:6px 0 12px}
 .mach .coin svg{width:36px;height:36px}
 .btn.huge{min-height:58px;padding:0 30px;font-size:21px;width:100%}
 .odds{font-size:13px;color:var(--muted);margin:12px 0 0}
-.scene{display:block;width:100%;height:auto;border:5px solid #6b3a22;border-radius:14px;background:#f7d9a8}
+.scene{display:block;width:100%;max-width:640px;height:auto;margin:0 auto;border:4px solid #3b2418;border-radius:12px;background:#4f4a4e}
 .scene-note{color:var(--muted);font-size:14px;margin:10px 0 0}
 .scene{touch-action:none;-webkit-user-select:none;user-select:none}
-.scene .it{cursor:grab;outline:none}
+.scene .it{cursor:grab;outline:none;overflow:visible}
 .scene .it.drag{cursor:grabbing}
-.scene .hit{fill:transparent}
 .scene .sel{fill:none;stroke:none;stroke-width:2;stroke-dasharray:4 3;vector-effect:non-scaling-stroke}
-.scene .it:focus-visible .sel,.scene .it.drag .sel{stroke:#3b2418}
+.scene .it:focus-visible .sel,.scene .it.drag .sel{stroke:#fff6e9}
 .scene-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;margin-bottom:14px}
 .scene-head h2{margin:0}
 .coll{display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:10px}
@@ -198,14 +195,14 @@ button.clock:hover,button.clock:focus-visible{background:rgb(224 78 56/.1)}
 .mini.ghost{background:transparent;border-color:var(--line);color:var(--ink)}
 .mini:disabled{opacity:.4;cursor:not-allowed}
 .prize{border:2px solid var(--line);border-radius:16px;padding:12px 8px;text-align:center;background:var(--bg)}
-.prize svg{width:60px;height:60px;display:block;margin:0 auto 6px}
-.prize.locked svg{filter:brightness(0);opacity:.15}
+.prize img{width:64px;height:64px;object-fit:contain;display:block;margin:0 auto 6px}
+.prize.locked img{filter:brightness(0);opacity:.15}
 .prize b{display:block;font:400 15px Huninn,sans-serif}
 .prize small{display:block;color:var(--muted);font-size:13px;line-height:1.4}
 .tier{display:inline-block;font-size:12px;padding:1px 9px;border-radius:999px;margin-bottom:4px;background:var(--soft);color:var(--muted)}
 .tier.r{background:var(--sky);color:var(--sky-ink)}.tier.e{background:#f6c443;color:#5a3d00}
 .reveal{text-align:center}
-.reveal .big{width:150px;height:150px;margin:6px auto 4px;display:block;animation:pop .45s ease-out}
+.reveal .big{width:160px;height:160px;object-fit:contain;margin:6px auto 4px;display:block;animation:pop .45s ease-out}
 .reveal .actions{justify-content:center;flex-wrap:wrap}
 @media(max-width:900px){.gacha{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.prow{grid-template-columns:minmax(0,1fr) auto}.prow .bar{grid-column:1/-1;grid-row:2}.overall{grid-template-columns:minmax(0,1fr)}.overall .pct{grid-row:auto}}
@@ -279,7 +276,7 @@ const TOMATO=`<svg viewBox="0 0 300 300" aria-hidden="true"><ellipse cx="150" cy
 
 /* ---------- 資料：範例、讀寫、雲端同步 ---------- */
 const mk=(n,done=false)=>({id:uid(),name:n,done,pomos:0});
-const sample=()=>({v:3,updatedAt:0,sample:true,coins:0,settings:{focusS:1500,restS:300},today:{date:'',count:0},prizes:{},placed:[],pulls:0,projects:[
+const sample=()=>({v:3,updatedAt:0,sample:true,coins:0,settings:{focusS:1500,restS:300},today:{date:'',count:0},prizes:{},placed:[],sceneV:2,pulls:0,projects:[
   {id:uid(),name:'碩士論文',desc:'畢業前完成論文初稿',items:[mk('完成文獻回顧',true),mk('設計實驗流程'),mk('分析研究數據')]},
   {id:uid(),name:'NLP 課程專題',desc:'期末專題報告與展示',items:[mk('閱讀三篇論文'),mk('整理研究變項'),mk('製作實驗問卷')]}]});
 const valid=d=>d&&typeof d==='object'&&Array.isArray(d.projects);
@@ -291,6 +288,8 @@ function norm(d){
   d.placed=(Array.isArray(d.placed)?d.placed:Object.keys(d.prizes).filter(id=>d.prizes[id]>0).map(id=>({id})))
     .filter(o=>o&&typeof o.id==='string'&&(cnt[o.id]=(cnt[o.id]||0)+1)<=(+d.prizes[o.id]||0))
     .map(o=>({k:typeof o.k==='string'?o.k:uid(),id:o.id,x:num(o.x),y:num(o.y)}));
+  // 換成新背景（sceneV 2）以前存的座標是舊的 160×100 畫面，改回新背景的預設位置
+  if(d.sceneV!==2){d.placed.forEach(o=>{o.x=o.y=null});d.sceneV=2}
   d.projects.forEach(p=>p.items.forEach(i=>{i.done=!!i.done;i.pomos=+i.pomos||0}));return d;
 }
 function loadLocal(){try{const d=JSON.parse(localStorage.getItem(KEY));return valid(d)?norm(d):null}catch(e){return null}}
@@ -449,38 +448,50 @@ function viewResults(){
     <p class="rule">完成一輪專注 +50；專注時離開頁面 −10；扭蛋一次 −${COST}。 <a href="#gacha">去扭蛋 →</a></p></section>`;
 }
 
-/* ---------- 扭蛋：像素道具（自繪替代圖） ---------- */
-const PAL={k:'#3b2418',w:'#fffaf0',r:'#e04e38',R:'#b83926',y:'#f6c443',Y:'#d99a1e',g:'#6fae4a',G:'#3f7a2a',b:'#9b5a3c',B:'#6b3a22',s:'#8ccbe8',S:'#3d7ea6',o:'#e8894a',e:'#c9c9d1',E:'#6b6b78'};
+/* ---------- 扭蛋：圖片放在 repo 根目錄的 assets/ 資料夾 ---------- */
+const AS='../assets/';
 const TIER={c:{name:'普通',w:13},r:{name:'稀有',w:9},e:{name:'超稀有',w:4}};
+// 餐廳畫面的座標是 SW×SH（背景 bg.jpg 裁掉白邊後的比例）
+const SW=100,SH=98;
+// [id, 名稱, 稀有度, 圖檔 item-NN, 圖片寬, 圖片高, 預設 x, 預設 y, 在餐廳裡的寬度]
+// 舊版的 id 保留下來，已經抽到的道具會換成對應的新圖
 const PRIZES=[
-  ['plant','盆栽','c',[36,29,1.6],'....g...g.../...ggg.ggg../..gGggggGgg./.ggGgGggGgg./.gggGgGgggg./..ggggGggg../....gGGg..../.....GG...../..oooooooo../..BBBBBBBB../...oooooo.../....oooo....'],
-  ['table','餐桌組','c',[60,58,3],'.....yy...../....yYYy..../....gggg..../....BBBB..../....yyyy..../.rwrwrwrwrw./.wrwrwrwrwr./..R......R../..b......b../..b......b../.bb......bb.'],
-  ['flags','三角旗','c',[57.5,2,3],'BBBBBBBBBBBBBBB/rrrrryyyyysssss/rrrrryyyyysssss/.rrr..yyy..sss./..r....y....s..'],
-  ['lamp','吊燈','c',[34,0,2],'....kk..../....kk..../...EEEE.../..EeeeeE../.EeeeeeeE./EEEEEEEEEE/...yyyy.../..yyyyyy../...yyyy...'],
-  ['dumbbell','啞鈴','c',[8,84,2],'.SS......SS./SSSS....SSSS/SSSSeeeeSSSS/SSSSeeeeSSSS/SSSS....SSSS/.SS......SS.'],
-  ['guitar','吉他','r',[110,14,2],'...kk.../...kk.../...BB.../...BB.../...BB.../..rBBr../.rrrrrr./.rrkkrr./..rkkr../.rrrrrr./rrrwwrrr/rrrrrrrr/.rrrrrr.'],
-  ['robot','機器人','r',[104,52,2.2],'....rr..../....kk..../.eeeeeeee./.eSSeeSSe./.eeeeeeee./.eekkkkee./.eeeeeeee./...EEEE.../.rrrrrrrr./ErrryyrrrE/.rrrrrrrr./.EE....EE.'],
-  ['sign','漢堡看板','r',[4,40,2.5],'....yyyy..../..yyyywyyy../.yyyyyyywyy./.yyyyyyyyyy./.gggggggggg./..rrrrrrrr../.BBBBBBBBBB./.BBBBBBBBBB./.YYYYYYYYYY./..yyyyyyyy../.....BB...../....BBBB....'],
-  ['arcade','街機','e',[134,44,2],'.SSSSSSSS./.SyyyyyyS./.SSSSSSSS./.SkkkkkkS./.SkgkkpkS./.SkkkkkkS./.SkkykkkS./.SSSSSSSS./SSSSSSSSSS/SrSkSSyySS/.SSSSSSSS./.SsSSSSsS./.SSSSSSSS./.SS....SS.'],
-  ['gacha','迷你扭蛋機','e',[128,74,1.8],'...ssss.../.ssrsysss./ssysgssrss/srsssysgss/ssgsrssyss/.ssssssss./rrrrrrrrrr/rRRRRRRRRr/rRwwRRyyRr/rRwwRRyyRr/rRRRRRRRRr/rrrrrrrrrr/.BB....BB.']
-].map(([id,name,tier,slot,art])=>{
-  const R=art.split('/');let svg='';
-  R.forEach((row,y)=>{for(let x=0;x<row.length;){const c=row[x];let n=1;while(row[x+n]===c)n++;if(PAL[c])svg+=`<rect x="${x}" y="${y}" width="${n}" height="1.05" fill="${PAL[c]}"/>`;x+=n}});
-  return{id,name,tier,slot,svg,w:Math.max(...R.map(r=>r.length)),h:R.length};
-});
+  ['gacha','迷你扭蛋機','e',1,572,879,85,22,11],
+  ['capsign','扭蛋看板','c',2,262,316,24,40,9],
+  ['robot','機器人','e',3,215,366,3,20,9],
+  ['guitar','吉他','r',4,196,395,26,19,6],
+  ['plant','盆栽','c',5,196,400,90,76,8],
+  ['kiosk','自助點餐機','r',6,164,400,40,4,6],
+  ['lamp','黃色吊燈','c',7,154,330,15,0,6],
+  ['blacklamp','黑色吊燈','c',8,174,195,65,0,8],
+  ['flags','三角旗','c',9,452,216,45,2,19],
+  ['sign','菜單看板','r',10,482,165,74,7,23],
+  ['dumbbell','健身角落','c',11,704,327,3,85,22],
+  ['table','餐桌組','r',12,354,246,6,58,18],
+  ['booth','沙發卡座','e',13,441,328,38,62,20],
+  ['lounge','休息區','e',14,610,421,66,56,26],
+  ['drinks','飲料架','c',15,154,400,16,21,5.5],
+  ['counter','長吧台','c',16,770,195,45,30,34],
+  ['tablet','點餐平板','c',17,121,134,48,24,6],
+  ['arcade','收銀機','r',18,175,174,68,23,8],
+  ['sauce','調味料組','c',19,180,149,57,26,7],
+  ['display','漢堡展示櫃','r',20,308,246,80,40,14]
+].map(([id,name,tier,n,pw,ph,x,y,w])=>({id,name,tier,src:`${AS}item-${String(n).padStart(2,'0')}.png`,x,y,w,h:Math.round(w*ph/pw*10)/10}));
 const byId=id=>PRIZES.find(p=>p.id===id);
-const spr=(p,cls='')=>`<svg class="${cls}" viewBox="0 0 ${p.w} ${p.h}" shape-rendering="crispEdges" aria-hidden="true">${p.svg}</svg>`;
+const spr=(p,cls='')=>`<img class="${cls}" src="${p.src}" alt="" draggable="false" loading="lazy">`;
+// 扭蛋機動畫：clip-01 待機 → 02 搖晃 → 03 轉動 → 04 掉出扭蛋
+const FR=[1,2,3,4].map(n=>`${AS}clip-0${n}.png`);
+FR.forEach(s=>{const i=new Image();i.src=s});
 function roll(){const tot=PRIZES.reduce((a,p)=>a+TIER[p.tier].w,0);let r=Math.random()*tot;for(const p of PRIZES){r-=TIER[p.tier].w;if(r<0)return p}return PRIZES[0]}
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
-// 餐廳畫面是 160×100；位置是 null 時用道具的預設位置。越靠下的道具畫在越前面
+// 位置是 null 時用道具的預設位置。越靠下的道具畫在越前面
 function placedItems(){
-  return state.placed.map(o=>{const p=byId(o.id);if(!p)return null;const s=p.slot[2],w=p.w*s,h=p.h*s;
-    return{o,p,w,h,x:clamp(o.x??p.slot[0],0,160-w),y:clamp(o.y??p.slot[1],0,100-h)}}).filter(Boolean).sort((a,b)=>(a.y+a.h)-(b.y+b.h));
+  return state.placed.map(o=>{const p=byId(o.id);if(!p)return null;
+    return{o,p,w:p.w,h:p.h,x:clamp(o.x??p.x,0,SW-p.w),y:clamp(o.y??p.y,0,SH-p.h)}}).filter(Boolean).sort((a,b)=>(a.y+a.h)-(b.y+b.h));
 }
 function place(id){
   const p=byId(id),same=state.placed.filter(o=>o.id===id).length;if(!p||same>=(state.prizes[id]||0))return;
-  const s=p.slot[2],w=p.w*s,h=p.h*s;
-  state.placed.push({k:uid(),id,x:clamp(p.slot[0]+same*6,0,160-w),y:clamp(p.slot[1]+same*4,0,100-h)});
+  state.placed.push({k:uid(),id,x:clamp(p.x+same*4,0,SW-p.w),y:clamp(p.y+same*3,0,SH-p.h)});
   commit();toast(`已把「${p.name}」擺進餐廳，可以拖曳調整位置`);
 }
 function unplace(k){
@@ -490,45 +501,37 @@ function unplace(k){
 }
 function scene(){
   const own=placedItems();
-  const win=x=>`<rect x="${x}" y="12" width="24" height="18" fill="#6b3a22"/><rect x="${x+2}" y="14" width="20" height="14" fill="#bfe6f5"/><rect x="${x+11}" y="14" width="2" height="14" fill="#6b3a22"/><rect x="${x+4}" y="16" width="3" height="6" fill="#fff" opacity=".7"/>`;
-  return `<svg class="scene" viewBox="0 0 160 100" shape-rendering="crispEdges" role="group" aria-label="我的像素餐廳，已擺放 ${own.length} 個道具">
-  <defs><pattern id="fl" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#f3dcb8"/><rect width="8" height="8" fill="#c8643c"/><rect x="8" y="8" width="8" height="8" fill="#c8643c"/></pattern></defs>
-  <rect width="160" height="48" fill="#f7d9a8"/><rect width="160" height="3" fill="#e5b77e"/>${win(6)}${win(130)}
-  <rect x="62" y="17" width="36" height="11" fill="#3b2418"/><rect x="65" y="19" width="14" height="2" fill="#f6c443"/><rect x="65" y="23" width="20" height="1" fill="#fffaf0"/><rect x="65" y="25" width="16" height="1" fill="#fffaf0"/><rect x="88" y="19" width="7" height="7" fill="#e04e38"/>
-  <rect y="44" width="160" height="4" fill="#9b5a3c"/><rect y="48" width="160" height="52" fill="url(#fl)"/>
-  <rect x="54" y="33" width="52" height="3" fill="#f6c443"/><rect x="54" y="36" width="52" height="12" fill="#e04e38"/><rect x="54" y="40" width="52" height="2" fill="#fffaf0"/>
-  ${own.map(({o,p,w,h,x,y})=>`<svg class="it" data-k="${o.k}" x="${x}" y="${y}" width="${w}" height="${h}" viewBox="0 0 ${p.w} ${p.h}" tabindex="0" role="button" aria-roledescription="道具" aria-label="${p.name}：拖曳移動，方向鍵微調，Delete 收回"><rect class="hit" width="${p.w}" height="${p.h}"/>${p.svg}<rect class="sel" x=".3" y=".3" width="${p.w-.6}" height="${p.h-.6}"/></svg>`).join('')}</svg>`;
+  // bg.jpg 是 1024×1024，四周有約 10px 白邊：放大一點、往左上移，把白邊裁掉
+  return `<svg class="scene" viewBox="0 0 ${SW} ${SH}" role="group" aria-label="我的餐廳，已擺放 ${own.length} 個道具">
+  <image href="${AS}bg.jpg" x="-1" y="-1" width="102" height="102" preserveAspectRatio="none"/>
+  ${own.map(({o,p,w,h,x,y})=>`<svg class="it" data-k="${o.k}" x="${x}" y="${y}" width="${w}" height="${h}" tabindex="0" role="button" aria-roledescription="道具" aria-label="${p.name}：拖曳移動，方向鍵微調，Delete 收回"><image href="${p.src}" width="100%" height="100%"/><rect class="sel" width="100%" height="100%"/></svg>`).join('')}</svg>`;
 }
 const G={busy:false,msg:''};
 function viewGacha(){
   const own=PRIZES.filter(p=>state.prizes[p.id]).length,placedN=placedItems().length,odds=t=>Math.round(PRIZES.filter(p=>p.tier===t).length*TIER[t].w/PRIZES.reduce((a,p)=>a+TIER[p.tier].w,0)*100);
-  return `<div class="head"><div><h1>扭蛋</h1><p class="sub">一次 ${COST} 金幣，抽到的道具會擺進你的餐廳</p></div></div>
-  <section class="box"><div class="scene-head"><h2>我的餐廳</h2>${placedN?'<button class="btn ghost sm" data-act="unplace-all">全部收回</button>':''}</div>${scene()}
-    <p class="scene-note">${!own?'餐廳還空空的，先扭蛋抽道具吧。':!placedN?'餐廳還空空的。在下方「獎勵紀錄」按「擺放」，就能把抽到的道具擺進來。':`已擺放 ${placedN} 個道具。拖曳道具可以移動位置；點一下道具後，也能用方向鍵微調、按 Delete 收回。`}道具為暫代的像素圖。</p></section>
+  return `<div class="head"><div><h1>扭蛋</h1><p class="sub">一次 ${COST} 金幣，抽到的道具可以擺進你的餐廳</p></div></div>
   <div class="gacha">
-    <section class="box mach" id="mach"><svg viewBox="0 0 200 240" aria-hidden="true">
-      <rect x="70" y="214" width="60" height="16" rx="4" fill="#9b5a3c"/><path d="M48 132h104l10 86H38z" fill="#e04e38"/><rect x="38" y="122" width="124" height="18" rx="8" fill="#b83a26"/>
-      <circle cx="100" cy="72" r="62" fill="#cde9f6" stroke="#fff" stroke-width="6"/>
-      <circle cx="74" cy="86" r="14" fill="#f6c443"/><circle cx="104" cy="100" r="14" fill="#7db55a"/><circle cx="130" cy="80" r="14" fill="#ff9d8a"/><circle cx="92" cy="60" r="14" fill="#8ccbe8"/><circle cx="122" cy="48" r="12" fill="#f6c443"/><circle cx="68" cy="58" r="10" fill="#e04e38"/>
-      <ellipse cx="74" cy="38" rx="16" ry="8" fill="#fff" opacity=".6" transform="rotate(-30 74 38)"/>
-      <rect x="56" y="152" width="30" height="32" rx="8" fill="#3b2418"/><rect x="60" y="170" width="22" height="10" rx="5" fill="#b83a26"/>
-      <g id="knob"><circle cx="130" cy="168" r="17" fill="#f6c443" stroke="#d99a1e" stroke-width="3"/><rect x="119" y="165" width="22" height="6" rx="3" fill="#d99a1e"/></g>
-      <text x="100" y="207" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="15" fill="#fff">${COST}</text></svg>
+    <section class="box"><div class="scene-head"><h2>我的餐廳</h2>${placedN?'<button class="btn ghost sm" data-act="unplace-all">全部收回</button>':''}</div>${scene()}
+      <p class="scene-note">${!own?'餐廳還空空的，先扭蛋抽道具吧。':!placedN?'餐廳還空空的。在下方「獎勵紀錄」按「擺放」，就能把抽到的道具擺進來。':`已擺放 ${placedN} 個道具。拖曳道具可以移動位置；點一下道具後，也能用方向鍵微調、按 Delete 收回。`}</p></section>
+    <section class="box mach" id="mach"><img class="mimg" id="machImg" src="${FR[0]}" alt="扭蛋機">
       <div class="coin" aria-label="目前金幣">${ic.coin}<span>${state.coins}</span></div>
       <button class="btn primary huge" data-act="pull">扭蛋！（${COST} 金幣）</button>
       <p class="err" id="gmsg" role="alert">${esc(G.msg)}</p>
-      <p class="odds">機率：普通 ${odds('c')}%・稀有 ${odds('r')}%・超稀有 ${odds('e')}%</p>    </section>
+      <p class="odds">機率：普通 ${odds('c')}%・稀有 ${odds('r')}%・超稀有 ${odds('e')}%</p></section>
+  </div>
     <section class="box"><h2>獎勵紀錄</h2><p class="sub" style="margin:-6px 0 14px">共扭蛋 ${state.pulls} 次・收集 ${own} / ${PRIZES.length} 種</p>
-      <div class="coll">${PRIZES.map(p=>{const n=state.prizes[p.id]||0;return `<div class="prize${n?'':' locked'}">${spr(p)}<span class="tier ${p.tier}">${TIER[p.tier].name}</span><b>${n?p.name:'？？？'}</b>${n?(m=>`<small>擁有 ×${n}・已擺 ${m}</small><div class="pz-btns"><button class="mini" data-act="place" data-id="${p.id}"${m>=n?' disabled':''} aria-label="擺一個${p.name}到餐廳">擺放</button><button class="mini ghost" data-act="unplace" data-id="${p.id}"${m?'':' disabled'} aria-label="從餐廳收回一個${p.name}">收回</button></div>`)(state.placed.filter(o=>o.id===p.id).length):''}</div>`}).join('')}</div></section>
-  </div>`;
+      <div class="coll">${PRIZES.map(p=>{const n=state.prizes[p.id]||0;return `<div class="prize${n?'':' locked'}">${spr(p)}<span class="tier ${p.tier}">${TIER[p.tier].name}</span><b>${n?p.name:'？？？'}</b>${n?(m=>`<small>擁有 ×${n}・已擺 ${m}</small><div class="pz-btns"><button class="mini" data-act="place" data-id="${p.id}"${m>=n?' disabled':''} aria-label="擺一個${p.name}到餐廳">擺放</button><button class="mini ghost" data-act="unplace" data-id="${p.id}"${m?'':' disabled'} aria-label="從餐廳收回一個${p.name}">收回</button></div>`)(state.placed.filter(o=>o.id===p.id).length):''}</div>`}).join('')}</div></section>`;
 }
 function pull(){
   if(G.busy)return;
   if(state.coins<COST){G.msg=`金幣不足：扭蛋一次要 ${COST} 金幣，你目前只有 ${state.coins} 金幣。`;render();toast('金幣不足');return}
   G.msg='';G.busy=true;
   const p=roll();state.coins-=COST;state.pulls++;state.prizes[p.id]=(state.prizes[p.id]||0)+1;save();
-  const m=$('#mach');if(m){m.classList.add('shaking');m.querySelector('[data-act=pull]').disabled=true}
-  setTimeout(()=>{G.busy=false;render();reveal(p)},matchMedia('(prefers-reduced-motion: reduce)').matches?0:850);
+  const b=$('#mach [data-act=pull]');if(b)b.disabled=true;
+  const done=()=>{G.busy=false;render();reveal(p)};
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return done();
+  const frame=(n,cls)=>{const i=$('#machImg');if(i){i.src=FR[n-1];i.className='mimg'+(cls?' '+cls:'')}};
+  frame(2,'shake');setTimeout(()=>frame(3,'spin'),450);setTimeout(()=>frame(4,'drop'),1000);setTimeout(done,1600);
 }
 function reveal(p){
   const n=state.prizes[p.id];ui.modal='reveal';
@@ -646,7 +649,7 @@ document.addEventListener('pointerdown',e=>{
 document.addEventListener('pointermove',e=>{
   if(!D)return;
   const pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(D.m),w=+D.it.getAttribute('width'),h=+D.it.getAttribute('height');
-  D.it.setAttribute('x',clamp(pt.x-D.dx,0,160-w));D.it.setAttribute('y',clamp(pt.y-D.dy,0,100-h));D.moved=true;
+  D.it.setAttribute('x',clamp(pt.x-D.dx,0,SW-w));D.it.setAttribute('y',clamp(pt.y-D.dy,0,SH-h));D.moved=true;
 });
 function endDrag(){
   if(!D)return;
@@ -661,7 +664,7 @@ document.addEventListener('keydown',e=>{
   const v={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
   if(v){
     e.preventDefault();const st=e.shiftKey?8:2,w=+it.getAttribute('width'),h=+it.getAttribute('height');
-    o.x=clamp(+it.getAttribute('x')+v[0]*st,0,160-w);o.y=clamp(+it.getAttribute('y')+v[1]*st,0,100-h);
+    o.x=clamp(+it.getAttribute('x')+v[0]*st,0,SW-w);o.y=clamp(+it.getAttribute('y')+v[1]*st,0,SH-h);
     save();render();refocus(o.k);
   }else if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();unplace(o.k)}
 });

@@ -85,7 +85,7 @@ input:focus,textarea:focus{border-color:var(--tomato);outline:none}
 .coin{display:flex;align-items:center;gap:12px;font:600 34px Fredoka,sans-serif;color:var(--muted)}
 .coin svg{width:40px;height:40px}
 .machine{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:28px;align-items:center}
-.machine svg{width:100%;height:auto;max-width:220px}
+.machine img{display:block;width:100%;height:auto;max-width:200px}
 .overlay{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:16px;background:rgb(50 24 14/.45)}
 .dialog{width:min(470px,100%);background:var(--panel);border:2px solid var(--line);border-radius:26px;padding:24px}
 .dialog h2{font-size:26px;margin:0 0 6px}
@@ -220,12 +220,7 @@ function viewResults(){
 }
 function viewGacha(){
   return `<div class="head"><div><h1>扭蛋</h1><p class="sub">用金幣扭蛋，抽到的道具會佈置到你的餐廳</p></div></div>
-  <section class="box machine"><svg viewBox="0 0 200 240" aria-hidden="true">
-    <rect x="70" y="214" width="60" height="16" rx="4" fill="#9b5a3c"/><path d="M48 132h104l10 86H38z" fill="#e04e38"/><rect x="38" y="122" width="124" height="18" rx="8" fill="#b83a26"/>
-    <circle cx="100" cy="72" r="62" fill="#cde9f6" stroke="#fff" stroke-width="6"/>
-    <circle cx="74" cy="86" r="14" fill="#f6c443"/><circle cx="104" cy="98" r="14" fill="#7db55a"/><circle cx="128" cy="78" r="14" fill="#ff9d8a"/><circle cx="92" cy="58" r="14" fill="#8ccbe8"/><circle cx="120" cy="46" r="12" fill="#f6c443"/>
-    <ellipse cx="74" cy="40" rx="16" ry="8" fill="#fff" opacity=".6" transform="rotate(-30 74 40)"/>
-    <rect x="80" y="152" width="40" height="40" rx="8" fill="#fff6e9"/><circle cx="100" cy="172" r="12" fill="#f6c443" stroke="#d99a1e" stroke-width="3"/><path d="M92 172h16" stroke="#d99a1e" stroke-width="4" stroke-linecap="round"/></svg>
+  <section class="box machine"><img src="../assets/clip-01.png" alt="扭蛋機">
     <div><h2>扭蛋機施工中</h2><p class="sub">一次 100 金幣，可以抽到餐桌、盆栽、吉他等像素道具，擺進你的餐廳。</p>
     <p class="soon">第三階段開放。</p></div></section>`;
 }
