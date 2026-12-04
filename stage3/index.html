@@ -3,28 +3,32 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>蟹堡研究室 · 第三階段</title>
+<title data-i18n="document.title">蟹堡研究室 · 第三階段</title>
 <link rel="icon" type="image/png" href="burger.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Huninn&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="../assets/i18n.css">
+<script src="../assets/i18n.js"></script>
+<script src="translations.js"></script>
 </head>
 <body>
 <div class="app">
   <aside class="side">
     <div>
-      <div class="brand"><img src="burger.png" alt="" width="42" height="42"><b>蟹堡研究室</b></div>
-      <span class="stage">第三階段：進度條＋扭蛋</span>
+      <div class="brand"><img src="burger.png" alt="" width="42" height="42"><b data-i18n="app.name">蟹堡研究室</b></div>
+      <span class="stage" data-i18n="stage.description">第三階段：進度條＋扭蛋</span>
     </div>
-    <nav class="nav" aria-label="主要頁面">
-      <a href="#projects" data-r="projects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="3"/><path d="M9 9h6M9 13h6M9 17h3"/></svg>專案</a>
-      <a href="#results" data-r="results"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 20v-8M12 20V5M19 20v-5"/></svg>成果</a>
-      <a href="#gacha" data-r="gacha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="M7 14.5h10l1.5 6.5h-13z"/></svg>扭蛋</a>
+    <nav class="nav" aria-label="主要頁面" data-i18n-aria-label="nav.label">
+      <a href="#projects" data-r="projects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="3"/><path d="M9 9h6M9 13h6M9 17h3"/></svg><span data-i18n="nav.projects">專案</span></a>
+      <a href="#results" data-r="results"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 20v-8M12 20V5M19 20v-5"/></svg><span data-i18n="nav.results">成果</span></a>
+      <a href="#gacha" data-r="gacha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="M7 14.5h10l1.5 6.5h-13z"/></svg><span data-i18n="nav.gacha">扭蛋</span></a>
     </nav>
-    <div class="coins" id="coins" title="目前金幣"></div>
+    <div class="language-control"><label for="language-select" data-i18n="language.label">語言 / Language</label><select id="language-select" data-language-select><option value="zh-TW" lang="zh-Hant">繁體中文</option><option value="en" lang="en">English</option></select></div>
+    <div class="coins" id="coins" title="目前金幣" data-i18n-title="coins.current"></div>
     <a class="run" id="run" href="#timer" hidden></a>
-    <p class="sync" id="sync" data-s="wait"><i></i><span>讀取資料中…</span></p>
+    <p class="sync" id="sync" data-s="wait"><i></i><span data-i18n="sync.loading">讀取資料中…</span></p>
   </aside>
   <main id="main"></main>
 </div>
@@ -32,7 +36,17 @@
 <div id="toast" role="status" aria-live="polite"><span></span><button type="button"></button></div>
 <script>
 {
-const KEY='tomato-lab-stage3', DOC='stage3', BASE=document.title, COST=100;
+const {t,sampleText}=LabI18n;
+const KEY='tomato-lab-stage3', DOC='stage3', COST=100;
+const baseTitle=()=>t('document.title');
+const number=n=>LabI18n.formatNumber(n);
+const label=record=>sampleText(record);
+const tr=(key,params={})=>()=>t(key,params);
+function saveField(record,field,input){
+  const value=input.value.trim();
+  if(value!==input.defaultValue.trim()){record[field]=value;if(record.i18n)delete record.i18n[field]}
+}
+LabI18n.apply();
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,10);
@@ -62,10 +76,10 @@ const TOMATO=`<svg viewBox="0 0 300 300" aria-hidden="true"><ellipse cx="150" cy
 <polygon points="150,30 158,46 192,45 163,54 176,70 150,59 124,70 137,54 108,45 142,46" fill="#6fae4a" stroke="#6fae4a" stroke-width="8" stroke-linejoin="round"/></svg>`;
 
 /* ---------- 資料：範例、讀寫、雲端同步 ---------- */
-const mk=(n,done=false)=>({id:uid(),name:n,done,pomos:0});
+const mk=(name,done=false,sampleKey=null)=>({id:uid(),name,done,pomos:0,...(sampleKey?{i18n:{name:sampleKey}}:{})});
 const sample=()=>({v:3,updatedAt:0,sample:true,coins:0,settings:{focusS:1500,restS:300},today:{date:'',count:0},prizes:{},placed:[],sceneV:2,pulls:0,projects:[
-  {id:uid(),name:'碩士論文',desc:'畢業前完成論文初稿',items:[mk('完成文獻回顧',true),mk('設計實驗流程'),mk('分析研究數據')]},
-  {id:uid(),name:'NLP 課程專題',desc:'期末專題報告與展示',items:[mk('閱讀三篇論文'),mk('整理研究變項'),mk('製作實驗問卷')]}]});
+  {id:uid(),name:'碩士論文',desc:'畢業前完成論文初稿',i18n:{name:'sample.thesis.name',desc:'sample.thesis.desc'},items:[mk('完成文獻回顧',true,'sample.task.literature'),mk('設計實驗流程',false,'sample.task.experiment'),mk('分析研究數據',false,'sample.task.analysis')]},
+  {id:uid(),name:'NLP 課程專題',desc:'期末專題報告與展示',i18n:{name:'sample.nlp.name',desc:'sample.nlp.desc'},items:[mk('閱讀三篇論文',false,'sample.task.papers'),mk('整理研究變項',false,'sample.task.variables'),mk('製作實驗問卷',false,'sample.task.survey')]}]});
 const valid=d=>d&&typeof d==='object'&&Array.isArray(d.projects);
 function norm(d){
   d.coins=Math.max(0,+d.coins||0);const s0=d.settings||{};d.settings={focusS:+s0.focusS||(+s0.focus||25)*60,restS:+s0.restS||(+s0.rest||5)*60};d.today=d.today||{date:'',count:0};
@@ -96,7 +110,7 @@ async function flush(){
   cloud.busy=false;
   if(cloud.again){cloud.again=false;flush()}
 }
-function setSync(s){const el=$('#sync');el.dataset.s=s;el.querySelector('span').textContent=s==='cloud'?'資料已存到你的 Claude 帳號':'資料存在這個瀏覽器'}
+function setSync(s){const el=$('#sync');el.dataset.s=s;const span=el.querySelector('span');span.removeAttribute('data-i18n');span.textContent=t(s==='cloud'?'sync.cloud':s==='wait'?'sync.loading':'sync.local')}
 (async()=>{
   try{
     if(!window.claude||typeof claude.use!=='function')return setSync('local');
@@ -120,124 +134,126 @@ function prog(items){const t=items.length,d=items.filter(i=>i.done).length;retur
 /* ---------- 番茄鐘 ---------- */
 const T={mode:'focus',running:false,endAt:0,remain:null,taskId:null,iv:0,msg:'',kind:'',away:false};
 const dur=m=>state.settings[m+'S']*1000;
-const hms=s=>s%60?(s<60?`${s} 秒`:`${Math.floor(s/60)} 分 ${s%60} 秒`):`${s/60} 分鐘`;
-const BAD='請輸入有效時間（分鐘 0–180、秒 0–59，總長不能是 0）';
+const hms=s=>s%60?(s<60?t('timer.seconds',{seconds:number(s)}):t('timer.minutesSeconds',{minutes:number(Math.floor(s/60)),seconds:number(s%60)})):t('timer.minutes',{minutes:number(s/60)});
 function toSec(m,s){m=m.trim()||'0';s=s.trim()||'0';if(!/^\d+$/.test(m)||!/^\d+$/.test(s)||+s>59||+m>180)return 0;const t=+m*60+ +s;return t>0&&t<=10800?t:0}
 const left=()=>T.running?Math.max(0,T.endAt-Date.now()):(T.remain??dur(T.mode));
 let actx=null;
 function wake(){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}}
 function chime(){if(!actx)return;try{[784,659,988].forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain(),s=actx.currentTime+i*.22;o.frequency.value=f;o.connect(g);g.connect(actx.destination);g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.18,s+.02);g.gain.exponentialRampToValueAtTime(.0001,s+.2);o.start(s);o.stop(s+.22)})}catch(e){}}
 function start(){wake();ui.clockEdit=false;T.endAt=Date.now()+left();T.running=true;T.msg='';clearInterval(T.iv);T.iv=setInterval(tick,250);render();tick()}
-function pause(){T.remain=left();T.running=false;clearInterval(T.iv);document.title=BASE;render()}
+function pause(){T.remain=left();T.running=false;clearInterval(T.iv);document.title=baseTitle();render()}
 function tick(){
   const r=left(),c=$('#clock'),b=$('#pbar'),run=$('#run');
   if(c)c.textContent=fmt(r);
   if(b)b.style.width=(100-r/dur(T.mode)*100)+'%';
-  if(run){run.hidden=!T.running;run.textContent=`${T.mode==='focus'?'專注中':'休息中'} ${fmt(r)}`}
-  if(T.running)document.title=`${fmt(r)} ${T.mode==='focus'?'專注中':'休息中'}`;
+  if(run){run.hidden=!T.running;run.textContent=`${t(T.mode==='focus'?'timer.focusing':'timer.resting')} ${fmt(r)}`}
+  if(T.running)document.title=`${fmt(r)} ${t(T.mode==='focus'?'timer.focusing':'timer.resting')}`;
   if(T.running&&r<=0)finish();
 }
 function finish(){
-  clearInterval(T.iv);T.running=false;T.remain=null;document.title=BASE;chime();
+  clearInterval(T.iv);T.running=false;T.remain=null;document.title=baseTitle();chime();
   if(T.mode==='focus'){
     state.coins+=50;
     state.today=todayCount()?{date:today(),count:state.today.count+1}:{date:today(),count:1};
     const f=findItem(T.taskId);if(f)f.it.pomos++;
-    T.mode='rest';T.msg='專注完成！獲得 50 金幣，休息一下吧';T.kind='';commit();toast('專注完成！+50 金幣');
-  }else{T.mode='focus';T.msg='休息結束，準備開始下一輪專注';T.kind='';render();toast('休息結束')}
+    T.mode='rest';T.msg='timer.focusFinished';T.kind='';commit();toast(tr('timer.reward'));
+  }else{T.mode='focus';T.msg='timer.restFinished';T.kind='';render();toast(tr('timer.restToast'))}
 }
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden&&T.running&&T.mode==='focus'){
-    state.coins=Math.max(0,state.coins-10);T.msg='專注時離開了頁面，扣 10 金幣';T.kind='warn';T.away=true;commit();
-  }else if(!document.hidden&&T.away){T.away=false;toast('專注時離開頁面，扣 10 金幣');tick()}
+    state.coins=Math.max(0,state.coins-10);T.msg='timer.awayBanner';T.kind='warn';T.away=true;commit();
+  }else if(!document.hidden&&T.away){T.away=false;toast(tr('timer.awayToast'));tick()}
 });
 
 /* ---------- 畫面 ---------- */
 function viewProjects(){
   const P=state.projects,n=P.reduce((a,p)=>a+p.items.length,0);
-  return `<div class="head"><div><h1>我的專案</h1><p class="sub">${P.length} 個專案 · ${n} 個事項 · 點事項名稱開始專注</p></div>
-    <button class="btn primary" data-act="new-project">${ic.plus}新增專案</button></div>
-    ${state.sample&&P.length?'<p class="hint">目前是範例專案，可以直接編輯或刪除，改動後就會換成你自己的資料。</p>':''}
-    ${P.length?P.map(card).join(''):`<div class="empty">${$('.brand img').outerHTML}<h2>還沒有任何專案</h2><p>先建立一個研究專案，再把它拆成一件件代辦事項。</p><button class="btn primary" data-act="new-project">${ic.plus}建立第一個專案</button></div>`}`;
+  return `<div class="head"><div><h1>${t('projects.title')}</h1><p class="sub">${t('projects.summary',{projects:number(P.length),tasks:number(n)})}</p></div>
+    <button class="btn primary" data-act="new-project">${ic.plus}${t('projects.new')}</button></div>
+    ${state.sample&&P.length?`<p class="hint">${t('projects.sample')}</p>`:''}
+    ${P.length?P.map(card).join(''):`<div class="empty">${$('.brand img').outerHTML}<h2>${t('projects.empty.title')}</h2><p>${t('projects.empty.body')}</p><button class="btn primary" data-act="new-project">${ic.plus}${t('projects.empty.create')}</button></div>`}`;
 }
 function card(p){
-  const g=prog(p.items);
+  const g=prog(p.items),name=label(p);
   return `<article class="proj" data-pid="${p.id}">
-    <div class="proj-head"><div class="grow"><h2>${esc(p.name)}</h2>${p.desc?`<p class="desc">${esc(p.desc)}</p>`:''}
-      <div class="mini"><div class="bar" role="progressbar" aria-label="完成進度" aria-valuenow="${g.pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${g.pct}%"></i></div><span>${g.t?`${g.d} / ${g.t} · ${g.pct}%`:'尚未建立任務'}</span></div></div>
-      <button class="icon-btn" data-act="edit-project" aria-label="編輯專案「${esc(p.name)}」">${ic.edit}</button>
-      <button class="icon-btn" data-act="del-project" aria-label="刪除專案「${esc(p.name)}」">${ic.trash}</button></div>
-    ${p.items.length?`<ul class="items">${p.items.map(row).join('')}</ul>`:'<p class="none">這個專案還沒有事項。</p>'}
-    ${ui.openAdd===p.id?`<form class="row-form" data-form="add-item"><input name="name" maxlength="80" placeholder="事項名稱，例如：閱讀三篇論文" aria-label="新事項名稱" ${ui.focus?'data-focus':''}>
-      <button class="btn leaf sm">新增</button><button type="button" class="btn ghost sm" data-act="close-add">取消</button></form><p class="err" role="alert"></p>`
-    :`<button class="btn leaf sm" data-act="open-add">${ic.plus}新增事項</button>`}
+    <div class="proj-head"><div class="grow"><h2>${esc(name)}</h2>${p.desc?`<p class="desc">${esc(sampleText(p,'desc'))}</p>`:''}
+      <div class="mini"><div class="bar" role="progressbar" aria-label="${t('projects.progress')}" aria-valuenow="${g.pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${g.pct}%"></i></div><span>${g.t?`${number(g.d)} / ${number(g.t)} · ${g.pct}%`:t('tasks.notCreated')}</span></div></div>
+      <button class="icon-btn" data-act="edit-project" aria-label="${esc(t('projects.edit',{name}))}">${ic.edit}</button>
+      <button class="icon-btn" data-act="del-project" aria-label="${esc(t('projects.delete',{name}))}">${ic.trash}</button></div>
+    ${p.items.length?`<ul class="items">${p.items.map(row).join('')}</ul>`:`<p class="none">${t('tasks.none')}</p>`}
+    ${ui.openAdd===p.id?`<form class="row-form" data-form="add-item"><input name="name" maxlength="80" placeholder="${t('tasks.placeholder')}" aria-label="${t('tasks.newName')}" ${ui.focus?'data-focus':''}>
+      <button class="btn leaf sm">${t('common.add')}</button><button type="button" class="btn ghost sm" data-act="close-add">${t('common.cancel')}</button></form><p class="err" role="alert"></p>`
+    :`<button class="btn leaf sm" data-act="open-add">${ic.plus}${t('tasks.new')}</button>`}
   </article>`;
 }
 function row(it){
+  const name=label(it);
   if(ui.editItem===it.id)return `<li class="item editing" data-iid="${it.id}"><form class="row-form" data-form="edit-item">
-    <input name="name" maxlength="80" value="${esc(it.name)}" aria-label="事項名稱" ${ui.focus?'data-focus':''}>
-    <button class="btn leaf sm">儲存</button><button type="button" class="btn ghost sm" data-act="cancel-edit">取消</button></form><p class="err" role="alert"></p></li>`;
+    <input name="name" maxlength="80" value="${esc(name)}" ${it.i18n?.name?'data-sample-field':''} aria-label="${t('tasks.name')}" ${ui.focus?'data-focus':''}>
+    <button class="btn leaf sm">${t('common.save')}</button><button type="button" class="btn ghost sm" data-act="cancel-edit">${t('common.cancel')}</button></form><p class="err" role="alert"></p></li>`;
   return `<li class="item${it.done?' done':''}" data-iid="${it.id}">
-    <button class="check" data-act="toggle" aria-pressed="${it.done}" aria-label="${it.done?'取消完成':'完成'}「${esc(it.name)}」"><i>${ic.check}</i></button>
-    <a class="name" href="#timer-${it.id}"><span>${esc(it.name)}</span><span class="go">${ic.clock}<b>${it.pomos?`已專注 ${it.pomos} 輪`:'專注'}</b></span></a>
-    <span class="pill${it.done?' ok':''}">${it.done?'已完成':'未完成'}</span>
-    <button class="icon-btn" data-act="edit-item" aria-label="編輯事項「${esc(it.name)}」">${ic.edit}</button>
-    <button class="icon-btn" data-act="del-item" aria-label="刪除事項「${esc(it.name)}」">${ic.trash}</button></li>`;
+    <button class="check" data-act="toggle" aria-pressed="${it.done}" aria-label="${esc(t(it.done?'tasks.uncomplete':'tasks.complete',{name}))}"><i>${ic.check}</i></button>
+    <a class="name" href="#timer-${it.id}"><span>${esc(name)}</span><span class="go">${ic.clock}<b>${it.pomos?t('tasks.focusCount',{count:number(it.pomos)}):t('tasks.focus')}</b></span></a>
+    <span class="pill${it.done?' ok':''}">${t(it.done?'common.done':'common.todo')}</span>
+    <button class="icon-btn" data-act="edit-item" aria-label="${esc(t('tasks.edit',{name}))}">${ic.edit}</button>
+    <button class="icon-btn" data-act="del-item" aria-label="${esc(t('tasks.delete',{name}))}">${ic.trash}</button></li>`;
 }
 function viewTimer(){
-  const f=findItem(T.taskId),r=left(),d=dur(T.mode),partial=!T.running&&T.remain!=null&&T.remain<d;
-  const main=T.running?'暫停':T.mode==='focus'&&partial?'繼續專注':'開始專注';
-  const opts=state.projects.filter(p=>p.items.length).map(p=>`<optgroup label="${esc(p.name)}">${p.items.map(it=>`<option value="${it.id}"${it.id===T.taskId?' selected':''}>${esc(it.name)}${it.done?'（已完成）':''}</option>`).join('')}</optgroup>`).join('');
-  return `<a class="back" href="#projects">← 返回專案</a>
-  <div class="head"><div><h1>${f?esc(f.it.name):'番茄鐘'}</h1><p class="sub">${f?`專案：${esc(f.p.name)}`:'選一個事項，開始專注吧'}</p></div></div>
+  const f=findItem(T.taskId),r=left(),d=dur(T.mode),partial=!T.running&&T.remain!=null&&T.remain<d,mode=t('timer.'+T.mode);
+  const main=t(T.running?'timer.pause':T.mode==='focus'&&partial?'timer.resume':'timer.start');
+  const opts=state.projects.filter(p=>p.items.length).map(p=>`<optgroup label="${esc(label(p))}">${p.items.map(it=>`<option value="${it.id}"${it.id===T.taskId?' selected':''}>${esc(label(it))}${it.done?t('timer.completedSuffix'):''}</option>`).join('')}</optgroup>`).join('');
+  return `<a class="back" href="#projects">${t('timer.back')}</a>
+  <div class="head"><div><h1>${f?esc(label(f.it)):t('timer.title')}</h1><p class="sub">${f?esc(t('timer.project',{name:label(f.p)})):t('timer.chooseHint')}</p></div></div>
   <div class="tgrid">
-    <section class="box timer" aria-label="番茄鐘">
-      <span class="mode ${T.mode}">${T.mode==='focus'?`番茄鐘：${hms(state.settings.focusS)}專注`:`休息時間：${hms(state.settings.restS)}`}</span>
-      <div class="tomato">${TOMATO}${ui.clockEdit?`<div class="clock editing"><input name="mm" form="clockform" inputmode="numeric" maxlength="3" value="${Math.floor(d/60000)}" aria-label="分鐘" data-focus><span>:</span><input name="ss" form="clockform" inputmode="numeric" maxlength="2" value="${pad(d/1000%60)}" aria-label="秒"></div>`
+    <section class="box timer" aria-label="${t('timer.title')}">
+      <span class="mode ${T.mode}">${t(T.mode==='focus'?'timer.focusDuration':'timer.restDuration',{duration:hms(state.settings[T.mode+'S'])})}</span>
+      <div class="tomato">${TOMATO}${ui.clockEdit?`<div class="clock editing"><input name="mm" form="clockform" inputmode="numeric" maxlength="3" value="${Math.floor(d/60000)}" aria-label="${t('timer.minuteLabel')}" data-focus><span>:</span><input name="ss" form="clockform" inputmode="numeric" maxlength="2" value="${pad(d/1000%60)}" aria-label="${t('timer.secondLabel')}"></div>`
         :T.running?`<div class="clock" id="clock" role="timer" aria-live="off">${fmt(r)}</div>`
-        :`<button class="clock" id="clock" data-act="clock-edit" aria-label="修改${T.mode==='focus'?'專注':'休息'}時間">${fmt(r)}</button><span class="clock-hint">${ic.edit}點時間可修改</span>`}</div>
-      ${ui.clockEdit?`<form id="clockform" class="clock-form" data-form="clock" novalidate><p class="err" role="alert"></p><div class="ce-btns"><button class="btn leaf sm">儲存${T.mode==='focus'?'專注':'休息'}時間</button><button type="button" class="btn ghost sm" data-act="clock-cancel">取消</button></div></form>`:''}
-      <p class="today">今日番茄鐘次數：${todayCount()}</p>
-      <div class="ctrls"><button class="btn leaf big" data-act="t-main">${main}</button><button class="icon-btn" data-act="t-reset" aria-label="重設這一輪">${ic.reset}</button></div>
-      <div class="restrow"><button class="btn restbtn" data-act="t-rest"${T.running?' disabled':''}>${T.mode==='rest'&&partial?'繼續休息':'開始休息'}</button><span class="time-pill">${fmt(dur('rest'))}</span></div>
+        :`<button class="clock" id="clock" data-act="clock-edit" aria-label="${t('timer.editTime',{mode})}">${fmt(r)}</button><span class="clock-hint">${ic.edit}${t('timer.editHint')}</span>`}</div>
+      ${ui.clockEdit?`<form id="clockform" class="clock-form" data-form="clock" novalidate><p class="err" role="alert"></p><div class="ce-btns"><button class="btn leaf sm">${t('timer.saveTime',{mode})}</button><button type="button" class="btn ghost sm" data-act="clock-cancel">${t('common.cancel')}</button></div></form>`:''}
+      <p class="today">${t('timer.today',{count:number(todayCount())})}</p>
+      <div class="ctrls"><button class="btn leaf big" data-act="t-main">${main}</button><button class="icon-btn" data-act="t-reset" aria-label="${t('timer.reset')}">${ic.reset}</button></div>
+      <div class="restrow"><button class="btn restbtn" data-act="t-rest"${T.running?' disabled':''}>${t(T.mode==='rest'&&partial?'timer.resumeRest':'timer.startRest')}</button><span class="time-pill">${fmt(dur('rest'))}</span></div>
       <div class="pbar ${T.mode}"><i id="pbar" style="width:${100-r/d*100}%"></i></div>
-      <p class="banner${T.kind?' '+T.kind:''}" role="status">${esc(T.msg)}</p>
+      <p class="banner${T.kind?' '+T.kind:''}" role="status">${T.msg?t(T.msg):''}</p>
     </section>
     <div>
-      <section class="box"><h2>專注的事項</h2>
-        <label class="lbl" for="tsel">選擇事項</label><select id="tsel"><option value="">不指定事項</option>${opts}</select>
-        ${f?`<div class="task-meta"><span>已專注 <b>${f.it.pomos}</b> 輪</span><span class="pill${f.it.done?' ok':''}">${f.it.done?'已完成':'未完成'}</span></div>
-        <button class="btn ${f.it.done?'ghost':'leaf'} sm" data-act="t-done">${f.it.done?'取消完成標記':'標記這個事項完成'}</button>`:''}
+      <section class="box"><h2>${t('timer.taskHeading')}</h2>
+        <label class="lbl" for="tsel">${t('timer.chooseTask')}</label><select id="tsel"><option value="">${t('timer.noTask')}</option>${opts}</select>
+        ${f?`<div class="task-meta"><span>${t('tasks.focusCount',{count:number(f.it.pomos)})}</span><span class="pill${f.it.done?' ok':''}">${t(f.it.done?'common.done':'common.todo')}</span></div>
+        <button class="btn ${f.it.done?'ghost':'leaf'} sm" data-act="t-done">${t(f.it.done?'timer.markUndone':'timer.markDone')}</button>`:''}
       </section>
-      <section class="box"><h2>時間設定</h2>
+      <section class="box"><h2>${t('timer.settings')}</h2>
         <form data-form="settings" novalidate><div class="fields">
-          ${[['f','專注',state.settings.focusS],['r','休息',state.settings.restS]].map(([k,l,s])=>`<fieldset class="tf"><legend class="lbl">${l}時間</legend><div class="ms">
-            <input name="${k}m" inputmode="numeric" maxlength="3" value="${Math.floor(s/60)}" aria-label="${l}分鐘"><span>分</span>
-            <input name="${k}s" inputmode="numeric" maxlength="2" value="${s%60}" aria-label="${l}秒"><span>秒</span></div></fieldset>`).join('')}</div>
-          <button class="btn leaf sm">儲存設定</button><p class="err" role="alert"></p></form>
-        <p class="rule">預設專注 25 分鐘、休息 5 分鐘，可以設定到秒；也可以直接點番茄鐘上的時間修改。計時中修改的話，從下一輪開始套用。</p></section>
-      <section class="box"><h2>金幣</h2><div class="coin">${ic.coin}<span>${state.coins}</span></div>
-        <p class="rule">完成一輪專注 +50；專注時離開這個頁面 −10。</p></section>
+          ${[['f','focus',state.settings.focusS],['r','rest',state.settings.restS]].map(([k,l,s])=>`<fieldset class="tf"><legend class="lbl">${t('timer.modeTime',{mode:t('timer.'+l)})}</legend><div class="ms">
+            <input name="${k}m" inputmode="numeric" maxlength="3" value="${Math.floor(s/60)}" aria-label="${t('timer.modeMinutes',{mode:t('timer.'+l)})}"><span>${t('timer.minuteUnit')}</span>
+            <input name="${k}s" inputmode="numeric" maxlength="2" value="${s%60}" aria-label="${t('timer.modeSeconds',{mode:t('timer.'+l)})}"><span>${t('timer.secondUnit')}</span></div></fieldset>`).join('')}</div>
+          <button class="btn leaf sm">${t('timer.saveSettings')}</button><p class="err" role="alert"></p></form>
+        <p class="rule">${t('timer.settingsHint')}</p></section>
+      <section class="box"><h2>${t('common.coins')}</h2><div class="coin">${ic.coin}<span>${number(state.coins)}</span></div>
+        <p class="rule">${t('timer.coinRule')}</p></section>
     </div>
   </div>`;
 }
 const bar=(pct,label)=>`<div class="bar" role="progressbar" aria-label="${esc(label)}" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>`;
 function viewResults(){
   const P=state.projects,all=P.flatMap(p=>p.items),g=prog(all);
-  return `<div class="head"><div><h1>成果</h1><p class="sub">依照已完成的事項，計算每個專案的研究進度</p></div></div>
-  <section class="box"><h2>所有專案的進度</h2>
-    <div class="overall"><span class="pct">${g.pct}%</span>${bar(g.pct,'整體完成進度')}
-      <span class="${g.t?'':'notask'}">${g.t?`全部專案已完成 ${g.d} / ${g.t} 項任務`:'尚未建立任務，先到「專案」新增事項吧'}</span></div>
-    ${P.map(p=>{const q=prog(p.items);return `<div class="prow"><span>${esc(p.name)}</span>${bar(q.pct,p.name+' 完成進度')}<em class="${q.t?'':'notask'}">${q.t?`${q.d} / ${q.t} · ${q.pct}%`:'尚未建立任務'}</em></div>`}).join('')}
+  return `<div class="head"><div><h1>${t('results.title')}</h1><p class="sub">${t('results.subtitle')}</p></div></div>
+  <section class="box"><h2>${t('results.progress')}</h2>
+    <div class="overall"><span class="pct">${g.pct}%</span>${bar(g.pct,t('results.overall'))}
+      <span class="${g.t?'':'notask'}">${g.t?t('results.summary',{done:number(g.d),total:number(g.t)}):t('results.noTasks')}</span></div>
+    ${P.map(p=>{const q=prog(p.items);return `<div class="prow"><span>${esc(label(p))}</span>${bar(q.pct,t('results.projectProgress',{name:label(p)}))}<em class="${q.t?'':'notask'}">${q.t?`${number(q.d)} / ${number(q.t)} · ${q.pct}%`:t('tasks.notCreated')}</em></div>`}).join('')}
   </section>
-  <section class="box"><h2>所獲得的金幣</h2><div class="coin">${ic.coin}<span>${state.coins}</span></div>
-    <div class="stats"><span>今日番茄鐘<b>${todayCount()}</b></span><span>累計專注<b>${all.reduce((a,i)=>a+i.pomos,0)}</b> 輪</span><span>已扭蛋<b>${state.pulls}</b> 次</span></div>
-    <p class="rule">完成一輪專注 +50；專注時離開頁面 −10；扭蛋一次 −${COST}。 <a href="#gacha">去扭蛋 →</a></p></section>`;
+  <section class="box"><h2>${t('results.coins')}</h2><div class="coin">${ic.coin}<span>${number(state.coins)}</span></div>
+    <div class="stats"><span>${t('results.today')}<b>${number(todayCount())}</b></span><span>${t('results.focus',{count:number(all.reduce((a,i)=>a+i.pomos,0))})}</span><span>${t('results.pulls',{count:number(state.pulls)})}</span></div>
+    <p class="rule">${t('results.rule',{cost:number(COST)})} <a href="#gacha">${t('results.goGacha')}</a></p></section>`;
 }
 
 /* ---------- 扭蛋：圖片放在 repo 根目錄的 assets/ 資料夾 ---------- */
 const AS='../assets/';
-const TIER={c:{name:'普通',w:13},r:{name:'稀有',w:9},e:{name:'超稀有',w:4}};
+const TIER={c:{w:13},r:{w:9},e:{w:4}};
+const prizeName=p=>p?t('prize.'+p.id):t('gacha.item');
+const tierName=tier=>t('gacha.tier.'+tier);
 // 餐廳畫面的座標是 SW×SH（背景 bg.jpg 裁掉白邊後的比例）
 const SW=100,SH=98;
 // [id, 名稱, 稀有度, 圖檔 item-NN, 圖片寬, 圖片高, 預設 x, 預設 y, 在餐廳裡的寬度]
@@ -279,53 +295,53 @@ function placedItems(){
 function place(id){
   const p=byId(id),same=state.placed.filter(o=>o.id===id).length;if(!p||same>=(state.prizes[id]||0))return;
   state.placed.push({k:uid(),id,x:clamp(p.x+same*4,0,SW-p.w),y:clamp(p.y+same*3,0,SH-p.h)});
-  commit();toast(`已把「${p.name}」擺進餐廳，可以拖曳調整位置`);
+  commit();toast(()=>t('gacha.placed',{name:prizeName(p)}));
 }
 function unplace(k){
   const i=state.placed.findIndex(o=>o.k===k);if(i<0)return;
   const [o]=state.placed.splice(i,1);commit();
-  toast(`已收回「${byId(o.id)?.name||'道具'}」`,()=>{state.placed.splice(i,0,o);commit()});
+  toast(()=>t('gacha.stored',{name:prizeName(byId(o.id))}),()=>{state.placed.splice(i,0,o);commit()});
 }
 function scene(){
   const own=placedItems();
   // bg.jpg 是 1024×1024，四周有約 10px 白邊：放大一點、往左上移，把白邊裁掉
-  return `<svg class="scene" viewBox="0 0 ${SW} ${SH}" role="group" aria-label="我的餐廳，已擺放 ${own.length} 個道具">
+  return `<svg class="scene" viewBox="0 0 ${SW} ${SH}" role="group" aria-label="${t('gacha.sceneLabel',{count:number(own.length)})}">
   <image href="${AS}bg.jpg" x="-1" y="-1" width="102" height="102" preserveAspectRatio="none"/>
-  ${own.map(({o,p,w,h,x,y})=>`<svg class="it" data-k="${o.k}" x="${x}" y="${y}" width="${w}" height="${h}" tabindex="0" role="button" aria-roledescription="道具" aria-label="${p.name}：拖曳移動，方向鍵微調，Delete 收回"><image href="${p.src}" width="100%" height="100%"/><rect class="sel" width="100%" height="100%"/></svg>`).join('')}</svg>`;
+  ${own.map(({o,p,w,h,x,y})=>`<svg class="it" data-k="${o.k}" x="${x}" y="${y}" width="${w}" height="${h}" tabindex="0" role="button" aria-roledescription="${t('gacha.item')}" aria-label="${t('gacha.itemLabel',{name:prizeName(p)})}"><image href="${p.src}" width="100%" height="100%"/><rect class="sel" width="100%" height="100%"/></svg>`).join('')}</svg>`;
 }
-const G={busy:false,msg:''};
+const G={busy:false,msg:'',revealId:null,frame:1,frameClass:''};
 function viewGacha(){
-  const own=PRIZES.filter(p=>state.prizes[p.id]).length,placedN=placedItems().length,odds=t=>Math.round(PRIZES.filter(p=>p.tier===t).length*TIER[t].w/PRIZES.reduce((a,p)=>a+TIER[p.tier].w,0)*100);
-  return `<div class="head"><div><h1>扭蛋</h1><p class="sub">一次 ${COST} 金幣，抽到的道具可以擺進你的餐廳</p></div></div>
+  const own=PRIZES.filter(p=>state.prizes[p.id]).length,placedN=placedItems().length,odds=tier=>Math.round(PRIZES.filter(p=>p.tier===tier).length*TIER[tier].w/PRIZES.reduce((a,p)=>a+TIER[p.tier].w,0)*100);
+  return `<div class="head"><div><h1>${t('gacha.title')}</h1><p class="sub">${t('gacha.subtitle',{cost:number(COST)})}</p></div></div>
   <div class="gacha">
-    <section class="box"><div class="scene-head"><h2>我的餐廳</h2>${placedN?'<button class="btn ghost sm" data-act="unplace-all">全部收回</button>':''}</div>${scene()}
-      <p class="scene-note">${!own?'餐廳還空空的，先扭蛋抽道具吧。':!placedN?'餐廳還空空的。在下方「獎勵紀錄」按「擺放」，就能把抽到的道具擺進來。':`已擺放 ${placedN} 個道具。拖曳道具可以移動位置；點一下道具後，也能用方向鍵微調、按 Delete 收回。`}</p></section>
-    <section class="box mach" id="mach"><img class="mimg" id="machImg" src="${FR[0]}" alt="扭蛋機">
-      <div class="coin" aria-label="目前金幣">${ic.coin}<span>${state.coins}</span></div>
-      <button class="btn primary huge" data-act="pull">扭蛋！（${COST} 金幣）</button>
-      <p class="err" id="gmsg" role="alert">${esc(G.msg)}</p>
-      <p class="odds">機率：普通 ${odds('c')}%・稀有 ${odds('r')}%・超稀有 ${odds('e')}%</p></section>
+    <section class="box"><div class="scene-head"><h2>${t('gacha.restaurant')}</h2>${placedN?`<button class="btn ghost sm" data-act="unplace-all">${t('gacha.takeAll')}</button>`:''}</div>${scene()}
+      <p class="scene-note">${!own?t('gacha.empty'):!placedN?t('gacha.unplaced'):t('gacha.sceneHint',{count:number(placedN)})}</p></section>
+    <section class="box mach" id="mach"><img class="mimg${G.frameClass?' '+G.frameClass:''}" id="machImg" src="${FR[G.frame-1]}" alt="${t('gacha.machine')}">
+      <div class="coin" aria-label="${t('coins.current')}">${ic.coin}<span>${number(state.coins)}</span></div>
+      <button class="btn primary huge" data-act="pull"${G.busy?' disabled':''}>${t('gacha.draw',{cost:number(COST)})}</button>
+      <p class="err" id="gmsg" role="alert">${G.msg?t(G.msg,{cost:number(COST),coins:number(state.coins)}):''}</p>
+      <p class="odds">${t('gacha.odds',{common:odds('c'),rare:odds('r'),epic:odds('e')})}</p></section>
   </div>
-    <section class="box"><h2>獎勵紀錄</h2><p class="sub collection-summary">共扭蛋 ${state.pulls} 次・收集 ${own} / ${PRIZES.length} 種</p>
-      <div class="coll">${PRIZES.map(p=>{const n=state.prizes[p.id]||0;return `<div class="prize${n?'':' locked'}">${spr(p)}<span class="tier ${p.tier}">${TIER[p.tier].name}</span><b>${n?p.name:'？？？'}</b>${n?(m=>`<small>擁有 ×${n}・已擺 ${m}</small><div class="pz-btns"><button class="mini" data-act="place" data-id="${p.id}"${m>=n?' disabled':''} aria-label="擺一個${p.name}到餐廳">擺放</button><button class="mini ghost" data-act="unplace" data-id="${p.id}"${m?'':' disabled'} aria-label="從餐廳收回一個${p.name}">收回</button></div>`)(state.placed.filter(o=>o.id===p.id).length):''}</div>`}).join('')}</div></section>`;
+    <section class="box"><h2>${t('gacha.collection')}</h2><p class="sub collection-summary">${t('gacha.summary',{pulls:number(state.pulls),owned:number(own),total:number(PRIZES.length)})}</p>
+      <div class="coll">${PRIZES.map(p=>{const n=state.prizes[p.id]||0,name=prizeName(p);return `<div class="prize${n?'':' locked'}">${spr(p)}<span class="tier ${p.tier}">${tierName(p.tier)}</span><b>${n?name:'???'}</b>${n?(m=>`<small>${t('gacha.owned',{count:number(n),placed:number(m)})}</small><div class="pz-btns"><button class="mini" data-act="place" data-id="${p.id}"${m>=n?' disabled':''} aria-label="${t('gacha.placeLabel',{name})}">${t('gacha.place')}</button><button class="mini ghost" data-act="unplace" data-id="${p.id}"${m?'':' disabled'} aria-label="${t('gacha.storeLabel',{name})}">${t('gacha.store')}</button></div>`)(state.placed.filter(o=>o.id===p.id).length):''}</div>`}).join('')}</div></section>`;
 }
 function pull(){
   if(G.busy)return;
-  if(state.coins<COST){G.msg=`金幣不足：扭蛋一次要 ${COST} 金幣，你目前只有 ${state.coins} 金幣。`;render();toast('金幣不足');return}
+  if(state.coins<COST){G.msg='gacha.insufficient';render();toast(tr('gacha.insufficientToast'));return}
   G.msg='';G.busy=true;
   const p=roll();state.coins-=COST;state.pulls++;state.prizes[p.id]=(state.prizes[p.id]||0)+1;save();
   const b=$('#mach [data-act=pull]');if(b)b.disabled=true;
-  const done=()=>{G.busy=false;render();reveal(p)};
+  const done=()=>{G.busy=false;G.frame=1;G.frameClass='';render();reveal(p)};
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return done();
-  const frame=(n,cls)=>{const i=$('#machImg');if(i){i.src=FR[n-1];i.className='mimg'+(cls?' '+cls:'')}};
+  const frame=(n,cls)=>{G.frame=n;G.frameClass=cls;const i=$('#machImg');if(i){i.src=FR[n-1];i.className='mimg'+(cls?' '+cls:'')}};
   frame(2,'shake');setTimeout(()=>frame(3,'spin'),450);setTimeout(()=>frame(4,'drop'),1000);setTimeout(done,1600);
 }
 function reveal(p){
-  const n=state.prizes[p.id];ui.modal='reveal';
+  const n=state.prizes[p.id];ui.modal='reveal';G.revealId=p.id;
   $('#modal').innerHTML=`<div class="overlay" data-act="close-modal"><div class="dialog reveal" role="dialog" aria-modal="true" aria-labelledby="rt">
-    <span class="tier ${p.tier}">${TIER[p.tier].name}</span>${spr(p,'big')}<h2 id="rt">獲得「${p.name}」！</h2>
-    <p class="sub">${n>1?`這是你的第 ${n} 個。`:''}要擺進餐廳嗎？剩餘 ${state.coins} 金幣。</p>
-    <div class="actions"><button class="btn ghost" data-act="close-modal">先收著</button><button class="btn leaf" data-act="place-close" data-id="${p.id}">擺進餐廳</button><button class="btn primary" data-act="pull-again">再扭一次</button></div></div></div>`;
+    <span class="tier ${p.tier}">${tierName(p.tier)}</span>${spr(p,'big')}<h2 id="rt">${t('gacha.won',{name:prizeName(p)})}</h2>
+    <p class="sub">${n>1?t('gacha.duplicate',{count:number(n)}):''}${t('gacha.revealHint',{coins:number(state.coins)})}</p>
+    <div class="actions"><button class="btn ghost" data-act="close-modal">${t('gacha.keep')}</button><button class="btn leaf" data-act="place-close" data-id="${p.id}">${t('gacha.placeNow')}</button><button class="btn primary" data-act="pull-again">${t('gacha.again')}</button></div></div></div>`;
   $('#modal .btn.primary').focus();
 }
 const views={projects:viewProjects,results:viewResults,gacha:viewGacha,timer:viewTimer};
@@ -337,7 +353,7 @@ function route(){
 function render(){
   const r=route(),nr=r==='timer'?'projects':r;
   document.querySelectorAll('.nav a').forEach(a=>a.dataset.r===nr?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-  $('#coins').innerHTML=`${ic.coin}<span>${state.coins}</span><small>金幣</small>`;
+  $('#coins').innerHTML=`${ic.coin}<span>${number(state.coins)}</span><small>${t('common.coins')}</small>`;
   $('#main').innerHTML=views[r]();
   if(ui.focus){const f=$('#main [data-focus]');if(f){f.focus();f.select()}ui.focus=false}
   tick();
@@ -347,23 +363,45 @@ function render(){
 function openModal(p){
   ui.modal=p?p.id:'new';
   $('#modal').innerHTML=`<div class="overlay" data-act="close-modal"><form class="dialog" data-form="project" role="dialog" aria-modal="true" aria-labelledby="mt">
-    <h2 id="mt">${p?'編輯專案':'新增專案'}</h2>
-    <label for="pn">專案名稱</label><input id="pn" name="name" maxlength="40" value="${p?esc(p.name):''}" placeholder="例如：碩士論文">
+    <h2 id="mt">${t(p?'project.editTitle':'projects.new')}</h2>
+    <label for="pn">${t('project.name')}</label><input id="pn" name="name" maxlength="40" value="${p?esc(label(p)):''}" ${p?.i18n?.name?'data-sample-field':''} placeholder="${t('project.placeholder')}">
     <p class="err" role="alert"></p>
-    <label for="pd">說明訊息 <span class="opt">（選填）</span></label><textarea id="pd" name="desc" maxlength="120" placeholder="這個專案的目標或截止日">${p?esc(p.desc):''}</textarea>
-    <div class="actions"><button type="button" class="btn ghost" data-act="close-modal">取消</button><button class="btn primary">確定</button></div></form></div>`;
+    <label for="pd">${t('project.description')} <span class="opt">${t('project.optional')}</span></label><textarea id="pd" name="desc" maxlength="120" ${p?.i18n?.desc?'data-sample-field':''} placeholder="${t('project.descriptionPlaceholder')}">${p?esc(sampleText(p,'desc')):''}</textarea>
+    <div class="actions"><button type="button" class="btn ghost" data-act="close-modal">${t('common.cancel')}</button><button class="btn primary">${t('common.confirm')}</button></div></form></div>`;
   $('#pn').focus();
 }
-function closeModal(){ui.modal=null;$('#modal').innerHTML=''}
+function closeModal(){ui.modal=null;G.revealId=null;$('#modal').innerHTML=''}
 
-let toastT=0;
-function toast(msg,undo){
-  const t=$('#toast'),b=t.querySelector('button');
-  t.querySelector('span').textContent=msg;b.textContent=undo?'復原':'';
-  b.onclick=()=>{undo&&undo();t.classList.remove('show')};
-  t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),5000);
+let toastT=0,toastMessage=null;
+function refreshToast(){
+  if(!toastMessage)return;
+  $('#toast span').textContent=typeof toastMessage==='function'?toastMessage():toastMessage;
+  $('#toast button').textContent=$('#toast button').onclick?t('common.undo'):'';
 }
-function toggle(it){it.done=!it.done;commit();toast(it.done?`「${it.name}」已完成`:`已取消「${it.name}」的完成標記`)}
+function toast(msg,undo){
+  const el=$('#toast'),b=el.querySelector('button');toastMessage=msg;
+  b.onclick=undo?()=>{undo();el.classList.remove('show')}:null;
+  refreshToast();el.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('show'),5000);
+}
+function toggle(it){it.done=!it.done;commit();toast(()=>t(it.done?'task.completed':'task.uncompleted',{name:label(it)}))}
+
+// Translate an open screen without losing unsaved fields, validation, or focus.
+function refreshLanguage(){
+  const fields=[...document.querySelectorAll('#main input,#main textarea,#main select,#modal input,#modal textarea')];
+  const drafts=fields.map(el=>({value:el.value,defaultValue:el.defaultValue,pristineSample:el.hasAttribute('data-sample-field')&&el.value===el.defaultValue,start:el.selectionStart,end:el.selectionEnd,focused:el===document.activeElement}));
+  const errors=[...document.querySelectorAll('#main .err,#modal .err')].map(el=>({key:el.dataset.errorKey}));
+  const focused=document.activeElement,focusKey=focused?.dataset.k,focusAct=focused?.dataset.act;
+  const selectorFocused=focused?.matches('[data-language-select]');
+  const modal=ui.modal,revealId=G.revealId;
+  LabI18n.apply();setSync($('#sync').dataset.s);render();
+  if(modal==='reveal'&&revealId)reveal(byId(revealId));else if(modal)openModal(modal==='new'?null:findP(modal));
+  const next=[...document.querySelectorAll('#main input,#main textarea,#main select,#modal input,#modal textarea')];
+  drafts.forEach((draft,i)=>{const el=next[i];if(!el)return;if(!draft.pristineSample){if(draft.defaultValue!==undefined)el.defaultValue=draft.defaultValue;el.value=draft.value}if(draft.focused){el.focus({preventScroll:true});if(draft.start!=null&&el.setSelectionRange)el.setSelectionRange(draft.start,draft.end)}});
+  [...document.querySelectorAll('#main .err,#modal .err')].forEach((el,i)=>{if(errors[i]?.key){el.dataset.errorKey=errors[i].key;el.textContent=t(errors[i].key)}});
+  if(selectorFocused)$('[data-language-select]').focus({preventScroll:true});else if(focusKey)refocus(focusKey);else if(focusAct&&!drafts.some(d=>d.focused))document.querySelector(`[data-act="${focusAct}"]`)?.focus({preventScroll:true});
+  if(!T.running)document.title=baseTitle();refreshToast();
+}
+addEventListener('languagechange',refreshLanguage);
 
 /* ---------- 事件 ---------- */
 document.addEventListener('click',e=>{
@@ -373,16 +411,16 @@ document.addEventListener('click',e=>{
   const pid=el.closest('[data-pid]')?.dataset.pid,iid=el.closest('[data-iid]')?.dataset.iid,p=pid&&findP(pid);
   if(act==='new-project')openModal();
   else if(act==='edit-project')openModal(p);
-  else if(act==='del-project'){const i=state.projects.indexOf(p);state.projects.splice(i,1);commit();toast(`已刪除專案「${p.name}」`,()=>{state.projects.splice(i,0,p);commit()})}
+  else if(act==='del-project'){const i=state.projects.indexOf(p);state.projects.splice(i,1);commit();toast(()=>t('project.deleted',{name:label(p)}),()=>{state.projects.splice(i,0,p);commit()})}
   else if(act==='open-add'){ui.openAdd=pid;ui.editItem=null;ui.focus=true;render()}
   else if(act==='close-add'){ui.openAdd=null;render()}
   else if(act==='edit-item'){ui.editItem=iid;ui.openAdd=null;ui.focus=true;render()}
   else if(act==='cancel-edit'){ui.editItem=null;render()}
-  else if(act==='del-item'){const i=p.items.findIndex(x=>x.id===iid),it=p.items[i];p.items.splice(i,1);commit();toast(`已刪除事項「${it.name}」`,()=>{p.items.splice(i,0,it);commit()})}
+  else if(act==='del-item'){const i=p.items.findIndex(x=>x.id===iid),it=p.items[i];p.items.splice(i,1);commit();toast(()=>t('task.deleted',{name:label(it)}),()=>{p.items.splice(i,0,it);commit()})}
   else if(act==='toggle')toggle(p.items.find(x=>x.id===iid));
   else if(act==='t-main'){if(T.running)pause();else{if(T.mode==='rest'){T.mode='focus';T.remain=null}start()}}
   else if(act==='t-rest'){if(T.mode!=='rest'){T.mode='rest';T.remain=null}start()}
-  else if(act==='t-reset'){clearInterval(T.iv);T.running=false;T.remain=null;T.msg='';document.title=BASE;render()}
+  else if(act==='t-reset'){clearInterval(T.iv);T.running=false;T.remain=null;T.msg='';document.title=baseTitle();render()}
   else if(act==='t-done'){const f=findItem(T.taskId);if(f)toggle(f.it)}
   else if(act==='clock-edit'){if(!T.running){ui.clockEdit=true;ui.focus=true;render()}}
   else if(act==='clock-cancel'){ui.clockEdit=false;render()}
@@ -393,35 +431,35 @@ document.addEventListener('click',e=>{
     if(act==='place')place(id);else{const i=state.placed.map(o=>o.id).lastIndexOf(id);if(i>=0)unplace(state.placed[i].k)}
     const b=$(`.coll [data-act="${act}"][data-id="${id}"]`);(b&&!b.disabled?b:$(`.coll [data-id="${id}"]:not(:disabled)`))?.focus();
   }
-  else if(act==='unplace-all'){const old=state.placed;state.placed=[];commit();toast('已收回餐廳裡的所有道具',()=>{state.placed=old;commit()})}
+  else if(act==='unplace-all'){const old=state.placed;state.placed=[];commit();toast(tr('gacha.allStored'),()=>{state.placed=old;commit()})}
   else if(act==='pull-again'){closeModal();pull()}});
 document.addEventListener('change',e=>{if(e.target.id==='tsel'){T.taskId=e.target.value||null;location.hash=T.taskId?'timer-'+T.taskId:'timer'}});
 document.addEventListener('submit',e=>{
   e.preventDefault();
   const f=e.target,kind=f.dataset.form,name=(f.elements.name?.value||'').trim();
-  const err=m=>{(f.querySelector('.err')||f.nextElementSibling).textContent=m;(f.elements.name||[...f.elements].find(x=>x.tagName==='INPUT')).focus()};
+  const err=key=>{const el=f.querySelector('.err')||f.nextElementSibling;el.dataset.errorKey=key;el.textContent=t(key);(f.elements.name||[...f.elements].find(x=>x.tagName==='INPUT')).focus()};
   if(kind==='project'){
-    if(!name)return err('請輸入專案名稱');
+    if(!name)return err('project.required');
     const desc=f.elements.desc.value.trim(),p=ui.modal!=='new'&&findP(ui.modal);
-    if(p){p.name=name;p.desc=desc}else state.projects.push({id:uid(),name,desc,items:[]});
-    closeModal();commit();toast(p?'已更新專案':`已建立專案「${name}」`);
+    if(p){saveField(p,'name',f.elements.name);saveField(p,'desc',f.elements.desc)}else state.projects.push({id:uid(),name,desc,items:[]});
+    closeModal();commit();toast(p?tr('project.updated'):tr('project.created',{name}));
   }else if(kind==='add-item'){
-    if(!name)return err('請輸入任務名稱');
+    if(!name)return err('task.required');
     findP(f.closest('[data-pid]').dataset.pid).items.push(mk(name));
     ui.focus=true;commit();
   }else if(kind==='edit-item'){
-    if(!name)return err('請輸入任務名稱');
-    findItem(ui.editItem).it.name=name;ui.editItem=null;commit();
+    if(!name)return err('task.required');
+    saveField(findItem(ui.editItem).it,'name',f.elements.name);ui.editItem=null;commit();
   }else if(kind==='settings'){
     const el=f.elements,a=toSec(el.fm.value,el.fs.value),b=toSec(el.rm.value,el.rs.value);
-    if(!a||!b)return err(BAD);
+    if(!a||!b)return err('timer.invalid');
     state.settings={focusS:a,restS:b};if(!T.running){T.remain=null;ui.clockEdit=false}
-    commit();toast(`已儲存：專注 ${hms(a)}、休息 ${hms(b)}`);
+    commit();toast(()=>t('timer.saved',{focus:hms(a),rest:hms(b)}));
   }else if(kind==='clock'){
     const sec=toSec(f.elements.mm.value,f.elements.ss.value);
-    if(!sec)return err(BAD);
-    state.settings[T.mode+'S']=sec;T.remain=null;ui.clockEdit=false;
-    commit();toast(`${T.mode==='focus'?'專注':'休息'}時間改為 ${hms(sec)}`);
+    if(!sec)return err('timer.invalid');
+    const mode=T.mode;state.settings[mode+'S']=sec;T.remain=null;ui.clockEdit=false;
+    commit();toast(()=>t('timer.changed',{mode:t('timer.'+mode),duration:hms(sec)}));
   }
 });
 /* ---------- 餐廳道具拖曳 ---------- */
