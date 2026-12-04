@@ -88,6 +88,8 @@ h1{font-size:clamp(32px,4.4vw,44px);line-height:1.05;margin:0;text-wrap:balance;
 input,textarea,select{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:10px 14px;min-height:46px}
 textarea{resize:vertical;min-height:84px}
 input:focus,textarea:focus,select:focus{border-color:var(--tomato);outline:none}
+input[aria-invalid="true"]{border-color:var(--tomato)}
+input[aria-invalid="true"]::placeholder{color:var(--tomato);opacity:1}
 .err{margin:6px 4px 0;color:var(--tomato);font-size:14px}
 .err:empty{display:none}
 .empty{text-align:center;padding:40px 20px;border:2px dashed var(--line);border-radius:24px}
@@ -322,14 +324,14 @@ function card(p){
       <button class="icon-btn" data-act="del-project" aria-label="刪除專案「${esc(p.name)}」">${ic.trash}</button></div>
     ${p.items.length?`<ul class="items">${p.items.map(row).join('')}</ul>`:'<p class="none">這個專案還沒有事項。</p>'}
     ${ui.openAdd===p.id?`<form class="row-form" data-form="add-item"><input name="name" maxlength="80" placeholder="事項名稱，例如：閱讀三篇論文" aria-label="新事項名稱" ${ui.focus?'data-focus':''}>
-      <button class="btn leaf sm">新增</button><button type="button" class="btn ghost sm" data-act="close-add">取消</button></form><p class="err" role="alert"></p>`
+      <button class="btn leaf sm">新增</button><button type="button" class="btn ghost sm" data-act="close-add">取消</button></form>`
     :`<button class="btn leaf sm" data-act="open-add">${ic.plus}新增事項</button>`}
   </article>`;
 }
 function row(it){
   if(ui.editItem===it.id)return `<li class="item editing" data-iid="${it.id}"><form class="row-form" data-form="edit-item">
     <input name="name" maxlength="80" value="${esc(it.name)}" aria-label="事項名稱" ${ui.focus?'data-focus':''}>
-    <button class="btn leaf sm">儲存</button><button type="button" class="btn ghost sm" data-act="cancel-edit">取消</button></form><p class="err" role="alert"></p></li>`;
+    <button class="btn leaf sm">儲存</button><button type="button" class="btn ghost sm" data-act="cancel-edit">取消</button></form></li>`;
   return `<li class="item${it.done?' done':''}" data-iid="${it.id}">
     <button class="check" data-act="toggle" aria-pressed="${it.done}" aria-label="${it.done?'取消完成':'完成'}「${esc(it.name)}」"><i>${ic.check}</i></button>
     <a class="name" href="#timer-${it.id}"><span>${esc(it.name)}</span><span class="go">${ic.clock}<b>${it.pomos?`已專注 ${it.pomos} 輪`:'專注'}</b></span></a>
@@ -454,10 +456,12 @@ document.addEventListener('click',e=>{
   else if(act==='clock-cancel'){ui.clockEdit=false;render()}
   else if(act==='t-done'){const f=findItem(T.taskId);if(f)toggle(f.it)}});
 document.addEventListener('change',e=>{if(e.target.id==='tsel'){T.taskId=e.target.value||null;location.hash=T.taskId?'timer-'+T.taskId:'timer'}});
+document.addEventListener('input',e=>{const i=e.target;if(i.getAttribute&&i.getAttribute('aria-invalid')==='true'&&i.dataset.ph!==undefined){i.removeAttribute('aria-invalid');i.placeholder=i.dataset.ph}});
 document.addEventListener('submit',e=>{
   e.preventDefault();
   const f=e.target,kind=f.dataset.form,name=(f.elements.name?.value||'').trim();
-  const err=m=>{(f.querySelector('.err')||f.nextElementSibling).textContent=m;(f.elements.name||[...f.elements].find(x=>x.tagName==='INPUT')).focus()};
+  const err=m=>{const i=f.elements.name;if(i&&(kind==='add-item'||kind==='edit-item')){if(i.dataset.ph===undefined)i.dataset.ph=i.placeholder;i.value='';i.placeholder=m;i.setAttribute('aria-invalid','true');i.focus();return}
+    (f.querySelector('.err')||f.nextElementSibling).textContent=m;(f.elements.name||[...f.elements].find(x=>x.tagName==='INPUT')).focus()};
   if(kind==='project'){
     if(!name)return err('請輸入專案名稱');
     const desc=f.elements.desc.value.trim(),p=ui.modal!=='new'&&findP(ui.modal);
