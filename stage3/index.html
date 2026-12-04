@@ -383,7 +383,7 @@ document.addEventListener('click',e=>{
   else if(act==='t-main'){if(T.running)pause();else{if(T.mode==='rest'){T.mode='focus';T.remain=null}start()}}
   else if(act==='t-rest'){if(T.mode!=='rest'){T.mode='rest';T.remain=null}start()}
   else if(act==='t-reset'){clearInterval(T.iv);T.running=false;T.remain=null;T.msg='';document.title=BASE;render()}
-  else if(act==='t-done'){const f=findItem(T.taskId);if(f)toggle(f.it)}
+  else if(act==='t-done'){const f=findItem(T.taskId);if(!f)return;toggle(f.it);if(f.it.done)location.hash='projects'}
   else if(act==='clock-edit'){if(!T.running){ui.clockEdit=true;ui.focus=true;render()}}
   else if(act==='clock-cancel'){ui.clockEdit=false;render()}
   else if(act==='pull')pull();
