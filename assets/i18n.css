@@ -1,0 +1,91 @@
+/* Shared language control, kept visible in both sidebar and mobile navigation. */
+.language-control {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0 6px;
+}
+
+.language-control label {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.language-control select {
+  width: 100%;
+  min-height: 44px;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  padding: 8px 10px;
+  color: var(--ink);
+  background: var(--panel);
+  font: inherit;
+  cursor: pointer;
+}
+
+.language-control select:focus-visible {
+  outline: 3px solid var(--tomato);
+  outline-offset: 2px;
+}
+
+/* English labels can take more space than Chinese labels. */
+.stage {
+  border-radius: 14px;
+}
+
+.btn {
+  white-space: normal;
+  text-align: center;
+}
+
+.ctrls {
+  flex-wrap: wrap;
+}
+
+@media (max-width: 760px) {
+  .language-control {
+    flex: 0 1 auto;
+    margin-left: auto;
+    padding: 0;
+  }
+
+  .language-control label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .language-control select {
+    width: auto;
+    max-width: 150px;
+    padding: 7px 8px;
+    font-size: 14px;
+  }
+
+  .nav {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 480px) {
+  .nav a {
+    padding: 0 10px;
+  }
+
+  .item {
+    flex-wrap: wrap;
+  }
+
+  .item > .name {
+    min-width: 100px;
+  }
+
+  .pill {
+    font-size: 12px;
+    padding: 2px 6px;
+  }
+}
