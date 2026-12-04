@@ -1092,7 +1092,7 @@ button.clock:focus-visible {
 /* 扭蛋 */
 .gacha {
   display: grid;
-  grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 280px);
   gap: 22px;
   align-items: start;
 }
@@ -1101,48 +1101,37 @@ button.clock:focus-visible {
   text-align: center;
 }
 
-.mach>svg {
-  width: min(230px, 100%);
-  height: auto;
+.mimg {
   display: block;
+  width: min(220px, 100%);
+  aspect-ratio: 347/458;
+  object-fit: contain;
   margin: 0 auto 8px;
-  overflow: visible;
 }
 
-.mach.shaking>svg {
-  animation: shake .8s ease-in-out;
+.mimg.shake {
+  animation: shake .45s ease-in-out;
 }
 
-.mach.shaking #knob {
-  animation: spin .8s ease-in-out;
-}
-
-#knob {
-  transform-box: fill-box;
-  transform-origin: center;
+.mimg.drop {
+  animation: pop .3s ease-out;
 }
 
 @keyframes shake {
   20% {
-    transform: rotate(-4deg);
-  }
-
-  40% {
-    transform: rotate(4deg);
-  }
-
-  60% {
     transform: rotate(-3deg);
   }
 
-  80% {
-    transform: rotate(2deg);
+  40% {
+    transform: rotate(3deg);
   }
-}
 
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
+  60% {
+    transform: rotate(-2deg);
+  }
+
+  80% {
+    transform: rotate(1deg);
   }
 }
 
@@ -1173,10 +1162,12 @@ button.clock:focus-visible {
 .scene {
   display: block;
   width: 100%;
+  max-width: 640px;
   height: auto;
-  border: 5px solid #6b3a22;
-  border-radius: 14px;
-  background: #f7d9a8;
+  margin: 0 auto;
+  border: 4px solid #3b2418;
+  border-radius: 12px;
+  background: #4f4a4e;
 }
 
 .scene-note {
@@ -1194,14 +1185,11 @@ button.clock:focus-visible {
 .scene .it {
   cursor: grab;
   outline: none;
+  overflow: visible;
 }
 
 .scene .it.drag {
   cursor: grabbing;
-}
-
-.scene .hit {
-  fill: transparent;
 }
 
 .scene .sel {
@@ -1214,7 +1202,7 @@ button.clock:focus-visible {
 
 .scene .it:focus-visible .sel,
 .scene .it.drag .sel {
-  stroke: #3b2418;
+  stroke: #fff6e9;
 }
 
 .scene-head {
@@ -1278,14 +1266,15 @@ button.clock:focus-visible {
   background: var(--bg);
 }
 
-.prize svg {
-  width: 60px;
-  height: 60px;
+.prize img {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
   display: block;
   margin: 0 auto 6px;
 }
 
-.prize.locked svg {
+.prize.locked img {
   filter: brightness(0);
   opacity: .15;
 }
@@ -1327,8 +1316,9 @@ button.clock:focus-visible {
 }
 
 .reveal .big {
-  width: 150px;
-  height: 150px;
+  width: 160px;
+  height: 160px;
+  object-fit: contain;
   margin: 6px auto 4px;
   display: block;
   animation: pop .45s ease-out;

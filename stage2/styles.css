@@ -641,10 +641,11 @@ select:focus {
   align-items: center;
 }
 
-.machine svg {
+.machine img {
+  display: block;
   width: 100%;
   height: auto;
-  max-width: 220px;
+  max-width: 200px;
 }
 
 /* 計時器 */

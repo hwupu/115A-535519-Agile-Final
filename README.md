@@ -28,11 +28,13 @@
 
 ### 選用：用本機伺服器打開
 
-如果想用 `http://localhost` 的網址打開，可以用下面任一種方式（以第三階段為例），再到瀏覽器打開 http://localhost:8103 ：
+如果想用 `http://localhost` 的網址打開，可以用下面任一種方式（以第三階段為例），在 repo 根目錄執行：
 
-- Windows PowerShell：`powershell -ExecutionPolicy Bypass -File serve.ps1 -Port 8103 -Root stage3`
-- 有安裝 Python：`python -m http.server 8103 --directory stage3`
-- 有安裝 Node.js：`npx serve stage3 -l 8103`
+- Windows PowerShell：`powershell -ExecutionPolicy Bypass -File serve.ps1 -Port 8103 -Root stage3`，再打開 http://localhost:8103
+- 有安裝 Python：`python -m http.server 8000`，再打開 http://localhost:8000/stage3/
+- 有安裝 Node.js：`npx serve . -l 8000`，再打開 http://localhost:8000/stage3/
+
+三個階段共用 repo 根目錄 `assets/` 裡的圖片，所以 Python 和 Node.js 要從 repo 根目錄啟動，不要只指定階段資料夾。
 
 ## 怎麼使用
 
@@ -54,4 +56,5 @@
 - `stageN/index.html`：該階段的 HTML 頁面和 JavaScript 程式。
 - `stageN/styles.css`：該階段的 CSS 樣式，由同資料夾的 `index.html` 載入。
 - `stageN/burger.png`：網站 icon。
-- `serve.ps1`：Windows 用的簡易本機伺服器（選用）。
+- `assets/`：三個階段共用的圖片。`clip-01`～`04` 是扭蛋機動畫（待機、搖晃、轉動、掉出扭蛋），`item-01`～`20` 是 20 種扭蛋道具，`bg.jpg` 是餐廳背景。
+- `serve.ps1`：Windows 用的簡易本機伺服器（選用）；只伺服一個階段資料夾時，`/assets/` 會自動改從 repo 根目錄的 `assets/` 讀取。
